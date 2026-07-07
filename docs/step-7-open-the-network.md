@@ -1,0 +1,71 @@
+# Step 7 — Open the Network
+
+**Goal:** let the app reach TMDB — and *only* TMDB — by allowing its domains.
+This is the key sandbox moment.
+
+## The wall you're already looking at
+
+That error state is the network policy at work: Balanced denies unknown domains,
+and TMDB isn't on the list. On your **host**, `sbx policy log` shows the blocked
+request — the exact host the app tried to reach and was denied:
+
+```bash
+sbx policy log
+```
+
+The agent can't reach arbitrary URLs. You decide what's allowed, domain by domain.
+
+## Open exactly what you need
+
+Allow the host the app needs — the movie API. On your **host** (this takes effect
+on the running sandbox, no restart needed):
+
+```bash
+sbx policy allow network api.themoviedb.org
+```
+
+Posters come from a separate host, `image.tmdb.org`. Whether *that* one needs
+allowing depends on how the app loads images: if it fetches them server-side
+(inside the sandbox), the host is blocked too, and `sbx policy log` will show it.
+Allow it the same way if posters don't appear:
+
+```bash
+sbx policy allow network image.tmdb.org
+```
+
+That's the model: grant access one host at a time, exactly what the app needs —
+`sbx policy log` tells you what's still blocked.
+
+Verify and audit:
+
+```bash
+sbx policy ls    # the domains you've allowed
+sbx policy log   # host, matched rule, reason — your first stop when something is blocked
+```
+
+## The reveal
+
+Refresh <http://localhost:3001>. The error state gives way to real trending
+movies — posters and rating badges included. Secret injected (Step 2) + network
+open (now) = a working app, built by the agent, running in the sandbox, rendered
+on your host.
+
+> **Still a `401` instead of movies?** The app reached TMDB but didn't
+> authenticate. Recall [Step 2](step-2-set-the-api-token-secret.md): the secret
+> is substituted in request *headers*. If the agent wired the token another way
+> (say, a `?api_key=` URL parameter), tell it to authenticate with an
+> `Authorization: Bearer` header — that's where the proxy does the swap.
+
+## Checkpoint
+
+<http://localhost:3001> shows real trending movies — posters and rating badges.
+Want the technical confirmation? Ask the agent to call the TMDB API and report the
+status: it's a `200` now that the domain is allowed (this step) and the token is
+injected (Step 2).
+
+A `200` from a placeholder token is the security model working end to end.
+
+---
+
+Prev ← [Step 6 — Forward the Port](step-6-forward-the-port.md) ·
+Next → [Step 8 — Iterate](step-8-iterate.md)

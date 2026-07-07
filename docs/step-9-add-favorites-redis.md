@@ -1,0 +1,61 @@
+# Step 9 — Add Favorites with Redis
+
+**Goal:** add a stateful feature — mark a movie as a favorite, persisted in
+**Redis** — and, in doing so, use a pillar we've only mentioned so far: **the
+sandbox's own Docker daemon.**
+
+## The sandbox has its own Docker daemon
+
+Back in [Step 0](step-0-concepts.md): each sandbox gets *"its own Docker daemon,
+filesystem, and network."* That means the agent can run real backing services —
+Redis, Postgres, Kafka — as containers **inside the sandbox**, right next to the
+app, without touching your host's Docker. That's how we'll get a Redis for
+favorites.
+
+## Start Redis
+
+Tell the agent to run one — the sandbox's own Docker daemon runs it right next to
+the app:
+
+```
+Run a Redis instance with Docker (redis:7-alpine is fine) and wire it up to the
+app for storing favorites.
+```
+
+The image pulls from Docker Hub, which the **Balanced** policy already allows
+(container registries are in its baseline) — no new network rule needed. Redis and
+the app both live in the sandbox, so the agent wires them together internally;
+there's nothing to publish or open for Redis.
+
+## Prompt the feature
+
+```
+As the product owner, implement the "Mark as Favorite" backlog item: a star on
+each movie card that toggles a favorite. Favorites persist in the Redis you just
+wired up and survive a reload. If Redis is down, the grid still renders —
+favorites are a nice-to-have, not a hard dependency.
+```
+
+## What you'll see
+
+Refresh <http://localhost:3001>: each card now has a star. Click one to favorite
+it; the star fills. Reload the page — it stays filled, because the state lives in
+Redis, not in the browser. Stop and restart the app and it's still there. That's
+real persistence, from a real database, running in the sandbox.
+
+## Checkpoint
+
+Favorite a movie in the browser (on your host, <http://localhost:3001>) and
+reload — the star stays filled. Then ask the agent to confirm it's really in
+Redis:
+
+```
+Is the Redis container running, and what's stored in it after I favorited a movie?
+```
+
+The star survived the reload because the state lives in Redis, not the browser.
+
+---
+
+Prev ← [Step 8 — Iterate](step-8-iterate.md) ·
+Next → [Step 10 — Reliable Integration Tests with Testcontainers](step-10-integration-tests-testcontainers.md)
