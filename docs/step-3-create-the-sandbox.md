@@ -45,4 +45,4 @@ agent its role; then it builds the app alongside them.
 ---
 
 Prev ← [Step 2 — Set the API Token as a Secret](step-2-set-the-api-token-secret.md) ·
-Next → [Step 4 — Establish the Foundation](step-4-establish-the-foundation.md)
+Next → [Step 4 — Prove Isolation](step-4-prove-isolation.md)

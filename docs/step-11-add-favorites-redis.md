@@ -1,4 +1,4 @@
-# Step 9 — Add Favorites with Redis
+# Step 11 — Add Favorites with Redis
 
 **Goal:** add a stateful feature — mark a movie as a favorite, persisted in
 **Redis** — and, in doing so, use a pillar we've only mentioned so far: **the
@@ -57,5 +57,5 @@ The star survived the reload because the state lives in Redis, not the browser.
 
 ---
 
-Prev ← [Step 8 — Iterate](step-8-iterate.md) ·
-Next → [Step 10 — Reliable Integration Tests with Testcontainers](step-10-integration-tests-testcontainers.md)
+Prev ← [Step 10 — Attach TMDB MCP](step-10-attach-mcp.md) ·
+Next → [Step 12 — Reliable Integration Tests with Testcontainers](step-12-integration-tests-testcontainers.md)

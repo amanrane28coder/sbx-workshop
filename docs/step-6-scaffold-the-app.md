@@ -1,4 +1,4 @@
-# Step 5 — Scaffold the App
+# Step 6 — Scaffold the App
 
 **Goal:** have the agent build Now Showing from a short, product-level prompt.
 
@@ -18,7 +18,7 @@ dependencies and start the dev server.
 
 That's it — no file names, no framework incantations. The agent picks the
 structure, how it fetches data, and how it renders posters. If you don't like a
-choice, you'll steer it later ([Step 8](step-8-iterate.md)); for now, let it
+choice, you'll steer it later ([Step 9](step-9-iterate.md)); for now, let it
 build.
 
 The one thing pinned down is `TMDB_API_KEY` — because that's the secret you
@@ -30,16 +30,16 @@ read the same name.
 The agent scaffolds the app and starts the dev server. Inside the sandbox it's
 serving on port 3000 — but it can't load movies yet, because the network to TMDB
 is still closed. Expect an error state. That's correct: first make the running
-app visible (Step 6), then open the door (Step 7).
+app visible (Step 7), then open the door (Step 8).
 
 ## Checkpoint
 
 The agent reports the dev server is running (on port 3000, inside the sandbox).
-That's the checkpoint — you'll make it visible in your browser in Step 6, and it
-can't load movies until the network opens in Step 7, so an error state is
+That's the checkpoint — you'll make it visible in your browser in Step 7, and it
+can't load movies until the network opens in Step 8, so an error state is
 expected.
 
 ---
 
-Prev ← [Step 4 — Establish the Foundation](step-4-establish-the-foundation.md) ·
-Next → [Step 6 — Forward the Port](step-6-forward-the-port.md)
+Prev ← [Step 5 — Establish the Foundation](step-5-establish-the-foundation.md) ·
+Next → [Step 7 — Forward the Port](step-7-forward-the-port.md)

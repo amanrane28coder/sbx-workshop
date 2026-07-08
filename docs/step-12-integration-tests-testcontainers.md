@@ -1,4 +1,4 @@
-# Step 10 — Reliable Integration Tests with Testcontainers
+# Step 12 — Reliable Integration Tests with Testcontainers
 
 **Goal:** test the favorites feature against a **real Redis** — not a mock —
 using [Testcontainers](https://testcontainers.com/) to spin up a throwaway
@@ -10,7 +10,7 @@ A mock of Redis tests your mock, not your code. Testcontainers starts a **real**
 Redis in a container, runs your tests against it, and removes it — so the tests
 are *reliable* (they exercise the real thing) and *isolated* (fresh state every
 run, nothing left behind). It uses the **sandbox's own Docker daemon** — the same
-one you used for Redis in Step 9 — so it works here with no extra setup. (This is
+one you used for Redis in Step 11 — so it works here with no extra setup. (This is
 the pattern the [Testcontainers workshop](https://github.com/testcontainers/workshop-go)
 is built around.)
 
@@ -54,5 +54,5 @@ run the tests again anytime to re-check.
 
 ---
 
-Prev ← [Step 9 — Add Favorites with Redis](step-9-add-favorites-redis.md) ·
-Next → [Step 11 — Ship & Wrap-Up](step-11-ship.md)
+Prev ← [Step 11 — Add Favorites with Redis](step-11-add-favorites-redis.md) ·
+Next → [Step 13 — GUI Tests via Playwright Kit](step-13-gui-tests-playwright.md)

@@ -1,4 +1,4 @@
-# Step 4 — Establish the Foundation
+# Step 5 — Establish the Foundation
 
 **Goal:** give the agent a *role* before it writes any code, so it builds with
 product judgment instead of just typing what you dictate.
@@ -64,5 +64,5 @@ build.
 
 ---
 
-Prev ← [Step 3 — Create the Sandbox](step-3-create-the-sandbox.md) ·
-Next → [Step 5 — Scaffold the App](step-5-scaffold-the-app.md)
+Prev ← [Step 4 — Prove Isolation](step-4-prove-isolation.md) ·
+Next → [Step 6 — Scaffold the App](step-6-scaffold-the-app.md)

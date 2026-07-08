@@ -1,4 +1,4 @@
-# Step 8 — Iterate
+# Step 9 — Iterate
 
 **Goal:** run the real loop — prompt, watch, check in the browser, steer.
 
@@ -57,9 +57,9 @@ Check it live, refine, and keep it only if you like it.
 - You've cancelled and redirected the agent at least once, on purpose.
 - You know how to spin up an isolated branch for a bigger feature.
 
-Next, add a bigger feature — favorites, backed by a real database.
+Next, give the agent richer TMDB access via an MCP server.
 
 ---
 
-Prev ← [Step 7 — Open the Network](step-7-open-the-network.md) ·
-Next → [Step 9 — Add Favorites with Redis](step-9-add-favorites-redis.md)
+Prev ← [Step 8 — Open the Network](step-8-open-the-network.md) ·
+Next → [Step 10 — Attach TMDB MCP](step-10-attach-mcp.md)

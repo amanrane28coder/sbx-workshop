@@ -36,22 +36,30 @@ workflow:
 - that API is **token-gated** → you'll inject a **custom secret** that never
   enters the sandbox,
 - it runs a **dev server** → you'll use **port forwarding** to see it,
+- it benefits from **typed API access** → you'll attach a **TMDB MCP server**,
 - it grows a **stateful feature** (favorites) → you'll run **Redis** on the
-  sandbox's own Docker daemon and test it with **Testcontainers**, and
+  sandbox's own Docker daemon and test it with **Testcontainers** and
+  **Playwright**, and
 - it has an obvious **backlog** → you'll **iterate** with the agent and ship.
 
 ## What you'll learn
 
 - How a Docker Sandbox isolates a coding agent (a microVM with its own daemon,
-  filesystem, and network) so it can run autonomously without touching your host.
+  filesystem, and network) so it can run autonomously without touching your host —
+  and how to **prove** that isolation is structural, not trust-based.
 - How to govern the agent's network access **domain by domain** with `sbx policy`.
 - How to hand the agent a **secret** that stays on your host and never enters the
   VM, with `sbx secret set-custom`.
 - How to give the agent a **role** with a skill so it works like a product owner,
   not a code vending machine.
 - How to **forward a port** and get real-time visual feedback in your browser.
-- How to run **real backing services** (Redis) and **integration tests**
-  (Testcontainers) on the sandbox's own Docker daemon — no host setup.
+- How to attach an **MCP server** via `sbx mcp` — a host-side tool the agent
+  calls through a controlled channel, independent of the sandbox network policy.
+- How to run **real backing services** (Redis), **integration tests**
+  (Testcontainers), and **browser-based GUI tests** (Playwright) on the sandbox's
+  own Docker daemon — no host setup.
+- How to use a **kit** to bootstrap a sandbox with packages and network rules in
+  one line.
 - The **feedback loop** that makes agent-assisted development precise: prompt →
   watch → check → steer → ship.
 
@@ -75,14 +83,17 @@ ends at a state you can verify. The prompts you give the agent are in each step.
 | 1 | [Install and Log In](docs/step-1-install-and-log-in.md) | Install `sbx`, log in, pick Balanced, get a TMDB token |
 | 2 | [Set the API Token as a Secret](docs/step-2-set-the-api-token-secret.md) | `sbx secret set-custom` — the token never enters the VM |
 | 3 | [Create the Sandbox](docs/step-3-create-the-sandbox.md) | `sbx create` a microVM with the agent attached |
-| 4 | [Establish the Foundation](docs/step-4-establish-the-foundation.md) | Give the agent a product-owner role via a skill |
-| 5 | [Scaffold the App](docs/step-5-scaffold-the-app.md) | One prompt builds the Next.js + TS app |
-| 6 | [Forward the Port](docs/step-6-forward-the-port.md) | See the app in your host browser |
-| 7 | [Open the Network](docs/step-7-open-the-network.md) | Allow TMDB's domains, one at a time — the movies appear |
-| 8 | [Iterate](docs/step-8-iterate.md) | Prompt, watch, check, steer — and branch mode |
-| 9 | [Add Favorites with Redis](docs/step-9-add-favorites-redis.md) | Run Redis via the sandbox's own Docker daemon; persist state |
-| 10 | [Integration Tests with Testcontainers](docs/step-10-integration-tests-testcontainers.md) | Test against real, ephemeral Redis — reliable, isolated |
-| 11 | [Ship & Wrap-Up](docs/step-11-ship.md) | Commit from your host; pause and resume; what made it work |
+| 4 | [Prove Isolation](docs/step-4-prove-isolation.md) | Verify the isolation is structural — workspace sync, unreachable host files, non-exfiltrable secrets |
+| 5 | [Establish the Foundation](docs/step-5-establish-the-foundation.md) | Give the agent a product-owner role via a skill |
+| 6 | [Scaffold the App](docs/step-6-scaffold-the-app.md) | One prompt builds the Next.js + TS app |
+| 7 | [Forward the Port](docs/step-7-forward-the-port.md) | See the app in your host browser |
+| 8 | [Open the Network](docs/step-8-open-the-network.md) | Allow TMDB's domains, one at a time — the movies appear |
+| 9 | [Iterate](docs/step-9-iterate.md) | Prompt, watch, check, steer — and branch mode |
+| 10 | [Attach a Fetch MCP](docs/step-10-attach-mcp.md) | Register `mcp/fetch` via `sbx mcp`; give the agent host-side web fetch that bypasses the sandbox network policy |
+| 11 | [Add Favorites with Redis](docs/step-11-add-favorites-redis.md) | Run Redis via the sandbox's own Docker daemon; persist state |
+| 12 | [Integration Tests with Testcontainers](docs/step-12-integration-tests-testcontainers.md) | Test against real, ephemeral Redis — reliable, isolated |
+| 13 | [GUI Tests via Playwright Kit](docs/step-13-gui-tests-playwright.md) | Headless browser tests using a kit — no display server needed |
+| 14 | [Ship & Wrap-Up](docs/step-14-ship.md) | Commit from your host; pause and resume; what made it work |
 
 **Reference:** [Appendix — Concepts & Reference](docs/appendix-concepts.md) —
 workspace clone mode, kits, network presets, secrets, and links to the official

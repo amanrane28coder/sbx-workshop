@@ -1,4 +1,4 @@
-# Step 7 — Open the Network
+# Step 8 — Open the Network
 
 **Goal:** let the app reach TMDB — and *only* TMDB — by allowing its domains.
 This is the key sandbox moment.
@@ -67,5 +67,5 @@ A `200` from a placeholder token is the security model working end to end.
 
 ---
 
-Prev ← [Step 6 — Forward the Port](step-6-forward-the-port.md) ·
-Next → [Step 8 — Iterate](step-8-iterate.md)
+Prev ← [Step 7 — Forward the Port](step-7-forward-the-port.md) ·
+Next → [Step 9 — Iterate](step-9-iterate.md)

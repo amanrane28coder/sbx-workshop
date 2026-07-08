@@ -1,4 +1,4 @@
-# Step 6 — Forward the Port
+# Step 7 — Forward the Port
 
 **Goal:** see the running app in your host browser.
 
@@ -53,5 +53,5 @@ can't load movies yet). The last boundary is the network — open it next.
 
 ---
 
-Prev ← [Step 5 — Scaffold the App](step-5-scaffold-the-app.md) ·
-Next → [Step 7 — Open the Network](step-7-open-the-network.md)
+Prev ← [Step 6 — Scaffold the App](step-6-scaffold-the-app.md) ·
+Next → [Step 8 — Open the Network](step-8-open-the-network.md)

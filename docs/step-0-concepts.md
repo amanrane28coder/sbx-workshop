@@ -17,16 +17,25 @@ The mental model in one line: **on your host you don't want the agent doing
 whatever it wants; in a sandbox you want it doing whatever it needs.**
 Hypervisor-level isolation is what makes that safe.
 
+And the key insight that makes scoped autonomy practical:
+
+> *"Capability isolation belongs at the runtime, not in the prompt."*
+
+Guardrails written into a system prompt rely on the model choosing to respect them.
+Guardrails enforced at the hypervisor, proxy, and mount-table level cannot be
+reasoned around — they simply don't exist from inside the VM.
+
 ## The pillars — and where you'll use them
 
 | Pillar | In one line | You'll use it in |
 |--------|-------------|------------------|
-| **Workspace** | Your project is shared with the sandbox via filesystem passthrough, so the agent's edits appear on your host instantly. | [Step 3](step-3-create-the-sandbox.md) |
-| **Secrets** | API keys stay on your host and are injected into outbound requests — they never enter the VM. | [Step 2](step-2-set-the-api-token-secret.md) |
-| **Network policy** | Outbound traffic is default-denied and opened one domain at a time. | [Step 7](step-7-open-the-network.md) |
-| **Port forwarding** | The sandbox has its own network, so you publish a port to see a server in your browser. | [Step 6](step-6-forward-the-port.md) |
-| **Own Docker daemon** | The sandbox runs its own Docker, so the agent can start real services (Redis) and tests inside it — no host Docker involved. | [Steps 9–10](step-9-add-favorites-redis.md) |
-| **Kits** | Declarative bundles that package a sandbox setup to share with a team. | [Appendix](appendix-concepts.md) |
+| **Workspace** | Your project is shared with the sandbox via filesystem passthrough, so the agent's edits appear on your host instantly. | [Step 3](step-3-create-the-sandbox.md) + [Step 4](step-4-prove-isolation.md) |
+| **Secrets** | API keys stay on your host and are injected into outbound requests — they never enter the VM. | [Step 2](step-2-set-the-api-token-secret.md) + [Step 4](step-4-prove-isolation.md) |
+| **Network policy** | Outbound traffic is default-denied and opened one domain at a time. | [Step 8](step-8-open-the-network.md) |
+| **Port forwarding** | The sandbox has its own network, so you publish a port to see a server in your browser. | [Step 7](step-7-forward-the-port.md) |
+| **MCP servers** | Attach typed tool APIs to the agent — the MCP runs inside the sandbox and obeys the same network policy. | [Step 10](step-10-attach-mcp.md) |
+| **Own Docker daemon** | The sandbox runs its own Docker, so the agent can start real services (Redis) and run tests inside it — no host Docker involved. | [Steps 11–12](step-11-add-favorites-redis.md) |
+| **Kits** | Declarative bundles that bootstrap a sandbox with packages, env vars, and network rules — referenced at run time. | [Step 13](step-13-gui-tests-playwright.md) |
 
 Each step explains its pillar in depth when you hit it — that's the point of a
 hands-on workshop. Want the reference now (workspace *clone* mode, kits, the full

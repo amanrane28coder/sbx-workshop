@@ -1,4 +1,4 @@
-# Step 11 — Ship & Wrap-Up
+# Step 14 — Ship & Wrap-Up
 
 **Goal:** ship the work, learn how the sandbox persists between sessions, and
 name what made the whole workflow tick.
@@ -39,14 +39,17 @@ The sandbox is your persistent dev environment: pause it, resume it.
 ## What made this work
 
 - **Isolation** made it safe to let the agent run — a microVM with no host
-  access (Step 3).
+  access (Steps 3–4).
 - **The role** made it effective — product context and acceptance criteria
-  (Step 4).
-- **Port forwarding** made it verifiable — you saw every change live (Step 6).
+  (Step 5).
+- **Port forwarding** made it verifiable — you saw every change live (Step 7).
 - **The network policy and custom secret** made it safe *and* functional — access
-  granted domain by domain, with the token never entering the VM (Steps 2, 7).
-- **The sandbox's own Docker daemon** made it complete — you ran a real Redis and
-  real Testcontainers integration tests with no host setup (Steps 9–10).
+  granted domain by domain, with the token never entering the VM (Steps 2, 8).
+- **MCP** made the agent a more capable collaborator — typed TMDB tools with no
+  URL construction (Step 10).
+- **The sandbox's own Docker daemon** made it complete — a real Redis, real
+  Testcontainers integration tests, and a headless Playwright browser, all inside
+  the sandbox (Steps 11–13).
 
 ## What to carry to your next project
 
@@ -70,5 +73,5 @@ first excuse to write your own [kit](appendix-concepts.md).
 
 ---
 
-Prev ← [Step 10 — Reliable Integration Tests with Testcontainers](step-10-integration-tests-testcontainers.md) ·
+Prev ← [Step 13 — GUI Tests via Playwright Kit](step-13-gui-tests-playwright.md) ·
 [Back to the README](../README.md)
