@@ -2,7 +2,7 @@
 
 ### Building Real Apps Inside a Docker Sandbox
 
-> A hands-on workshop. Presented at **ContainerDays Hamburg 2026**.
+> A hands-on workshop.
 
 Giving a coding agent free rein is terrifying on your laptop and liberating
 inside a sandbox. In this hands-on workshop you'll let an agent run wild —
