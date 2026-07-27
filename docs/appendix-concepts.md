@@ -57,7 +57,7 @@ sbx policy log                                            # what was blocked and
 Non-HTTP TCP (e.g. SSH) needs explicit rules; UDP and ICMP are blocked at the
 network layer.
 
-📖 [Local policy](https://docs.docker.com/ai/sandboxes/security/policy/)
+📖 [Local policy](https://docs.docker.com/ai/sandboxes/governance/local/)
 
 ## Secrets: built-in vs custom
 
