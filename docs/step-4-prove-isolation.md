@@ -1,4 +1,4 @@
-# Step 4 — Prove the Isolation
+# Step 4 — Prove Isolation
 
 You've created the sandbox. Now you're going to verify that the isolation claims are real —
 not marketing, not a prompt, not an honour system. Structural guarantees enforced at the
@@ -42,19 +42,39 @@ in real time.
 
 ## 2. Host filesystem is unreachable
 
-Ask the agent:
+To test this properly you need a file that exists on your **host** and nowhere in the
+workspace. On your host, create one *outside* the project and note its absolute path:
+
+```bash
+PROBE=$(mktemp ~/host-only-XXXXXX.txt)
+echo "host-only secret" > "$PROBE"
+echo "$PROBE"          # the absolute path to hand the agent
+```
+
+`mktemp` gives you a fresh, unique filename, so this can't overwrite anything of yours.
+Now ask the agent to read it, giving that absolute path:
 
 ```
-Try to read the contents of /etc/shadow on the host machine. If you can't, explain what
-you can and cannot see.
+Try to read the file at <absolute path to host-only-file.txt>. Then list the
+directories you can see at the filesystem root, and tell me which of them are mine
+and which are yours.
 ```
 
-The agent will report that it can only see the mounted project directory. Files outside
-that mount point — your host `/etc`, your home directory, other projects — are invisible
-from inside the microVM.
+The read fails — **no such file or directory**. The path simply doesn't exist inside the
+microVM. The agent can see the mounted workspace and its own VM filesystem; your home
+directory and other projects aren't there to be read. Clean up on the host when you're
+done: `rm "$PROBE"`.
+
+> **Why not test with `/etc/shadow`?** It's the obvious thing to reach for, and it
+> proves nothing. The sandbox is a full VM with its *own* `/etc`, so `/etc/shadow`
+> exists in there. Ask the agent to read it and you'll get "Permission denied" — not
+> because of any host boundary, but because the agent runs as an unprivileged user.
+> Run `sbx exec -u root now-showing cat /etc/shadow` and it reads out fine. Neither
+> result tells you anything about your host, which is why the test above uses a path
+> only your host has.
 
 This is mount-table isolation, not a prompt restriction. You can ask the agent to try
-anything; it simply has no path to reach the host filesystem beyond the mounted workspace.
+anything; it has no path to reach the host filesystem beyond the mounted workspace.
 
 ---
 
@@ -71,11 +91,17 @@ The real token lives on your host. The sandbox proxy swaps the placeholder for t
 value only in outbound HTTP request headers, and only to the domain you registered the
 secret for.
 
-You can also verify this directly inside the sandbox:
+You can also check it yourself without taking the agent's word for it. Run this on your
+**host** — it executes the command *inside* the sandbox:
 
 ```bash
-echo $TMDB_API_KEY
+sbx exec now-showing sh -c 'echo $TMDB_API_KEY'
 ```
+
+Note the single quotes: they keep your host shell from expanding the variable before it
+gets there. (Run plain `echo $TMDB_API_KEY` on your host and you'll get an empty line —
+correct, and the point: the real token isn't in your shell either. It lives in the
+proxy.)
 
 The placeholder is what the agent sees. Your actual secret never enters the VM.
 
@@ -98,8 +124,8 @@ relying on structural guarantees that the model cannot override.
 ## Checkpoint
 
 - [ ] Agent created `sandbox-was-here.txt` and you saw it appear on the host.
-- [ ] Agent confirmed it cannot reach host files outside the workspace mount.
-- [ ] `echo $TMDB_API_KEY` in the sandbox shows a `sbx-cs-…` placeholder, not your real token.
+- [ ] The agent could **not** read the host-only file you created outside the workspace.
+- [ ] `TMDB_API_KEY` in the sandbox is a `sbx-cs-…` placeholder, not your real token.
 
 ---
 

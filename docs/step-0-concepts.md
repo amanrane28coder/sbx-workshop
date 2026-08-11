@@ -33,9 +33,9 @@ reasoned around — they simply don't exist from inside the VM.
 | **Secrets** | API keys stay on your host and are injected into outbound requests — they never enter the VM. | [Step 2](step-2-set-the-api-token-secret.md) + [Step 4](step-4-prove-isolation.md) |
 | **Network policy** | Outbound traffic is default-denied and opened one domain at a time. | [Step 8](step-8-open-the-network.md) |
 | **Port forwarding** | The sandbox has its own network, so you publish a port to see a server in your browser. | [Step 7](step-7-forward-the-port.md) |
-| **MCP servers** | Attach typed tool APIs to the agent — the MCP runs inside the sandbox and obeys the same network policy. | [Step 10](step-10-attach-mcp.md) |
+| **MCP servers** | Attach extra tools to the agent. The MCP server runs on your **host**, so what *it* fetches is not bound by the sandbox's network policy — while the app's own requests still are. | [Step 10](step-10-attach-mcp.md) |
 | **Own Docker daemon** | The sandbox runs its own Docker, so the agent can start real services (Redis) and run tests inside it — no host Docker involved. | [Steps 11–12](step-11-add-favorites-redis.md) |
-| **Kits** | Declarative bundles that bootstrap a sandbox with packages, env vars, and network rules — referenced at run time. | [Step 13](step-13-gui-tests-playwright.md) |
+| **Kits** | Declarative bundles that bootstrap a sandbox with packages, env vars, and network rules — given at create time, or added to a sandbox you're already working in. | [Step 13](step-13-gui-tests-playwright.md) |
 
 Each step explains its pillar in depth when you hit it — that's the point of a
 hands-on workshop. Want the reference now (workspace *clone* mode, kits, the full

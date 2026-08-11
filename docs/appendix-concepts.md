@@ -69,11 +69,13 @@ sandbox sees only a sentinel value."*
   to inject:
 
   ```bash
-  sbx secret set <sandbox> github -t "$(gh auth token)"
-  sbx secret set -g github -t "$(gh auth token)"   # global, all sandboxes
+  sbx secret set github -t "$(gh auth token)"                    # global, all sandboxes
+  sbx secret set --sandbox <name> github -t "$(gh auth token)"   # one sandbox only
   ```
 
-  Inside the VM the env var reads `proxy-managed`.
+  Inside the VM the env var holds a proxy-managed sentinel rather than your token —
+  e.g. `GH_TOKEN=gho_sbxproxymanaged000000000000000000000`, shaped like a real token so
+  tools accept it, but useless if exfiltrated.
 
 - **Custom secrets** — your own API keys. You declare the host(s) and the env
   var; the sandbox gets a **placeholder** (like `sbx-cs-…`), and when that
@@ -81,10 +83,18 @@ sandbox sees only a sentinel value."*
   real value:
 
   ```bash
-  sbx secret set-custom -g \
+  sbx secret set-custom \
     --host api.example.com \
     --env API_KEY \
     --value <secret>
+  ```
+
+  Both forms are **global by default**; `--sandbox <name>` narrows one. To change a
+  custom secret later, remove it by placeholder and set it again — then recreate the
+  sandbox, because the placeholder is fixed in its environment at creation:
+
+  ```bash
+  sbx secret rm --placeholder sbx-cs-xxxxxxxx -f
   ```
 
   The placeholder is substituted in request **headers**, so send it in a header
@@ -104,9 +114,11 @@ sbx ports <sandbox>                          # list
 sbx ports <sandbox> --unpublish 3001:3000
 ```
 
-The service must listen on **all interfaces** — bind `::` (dual-stack, so both
-`localhost`/IPv6 and `127.0.0.1`/IPv4 reach it) or `0.0.0.0`, not just
-`127.0.0.1`. Published mappings may need to be **re-published** after a sandbox
+`--publish` creates **two** forwards, `127.0.0.1` and `[::1]`, so bind the service
+**dual-stack** with `::` — then both `localhost` (which usually resolves to `::1`
+first) and `127.0.0.1` reach it. `0.0.0.0` is *not* enough: it answers on
+`127.0.0.1` but leaves the `::1` forward with no backend, so `localhost` fails
+outright. Published mappings may need to be **re-published** after a sandbox
 restart.
 
 📖 [Usage](https://docs.docker.com/ai/sandboxes/usage/)
@@ -153,7 +165,7 @@ part; a kit is how you'd package that setup for a team afterward.
 
 - [Docker Sandboxes overview](https://docs.docker.com/ai/sandboxes/)
 - [Architecture](https://docs.docker.com/ai/sandboxes/architecture/)
-- [Local network policy](https://docs.docker.com/ai/sandboxes/security/policy/)
+- [Local policy](https://docs.docker.com/ai/sandboxes/governance/local/)
 - [Credentials & secrets](https://docs.docker.com/ai/sandboxes/security/credentials/)
 - [Kits](https://docs.docker.com/ai/sandboxes/customize/kits/)
 - [Usage](https://docs.docker.com/ai/sandboxes/usage/)

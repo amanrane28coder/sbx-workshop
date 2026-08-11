@@ -34,21 +34,49 @@ the whole loop.
 
 ## Exercise 2 — Search, on a branch
 
-For a larger change, isolate it. Branch mode gives the agent its own git worktree
-inside the sandbox, so `main` stays clean and throwaway experiments cost nothing:
+For a larger change, isolate it on a branch so a throwaway experiment costs nothing.
+
+**Commit what you have first.** Nothing has been committed yet — everything the agent
+built in Steps 5–8 is still sitting uncommitted in the working tree, and a new branch
+carries it along rather than leaving it behind. Without a baseline there's nothing to
+return to, so the experiment can't be thrown away. On your **host**:
 
 ```bash
-sbx run now-showing --branch feature-search
+git status          # confirm .gitignore excludes node_modules
+git add -A
+git commit -m "feat: trending grid with color-coded rating badges"
 ```
 
-Then, in that session:
+Now the branch means something. In the default **direct mode** the agent has read-write
+access to your working tree, so a branch it creates is a real branch in your host repo —
+ask for it in the same breath as the feature, and have it commit the result:
 
 ```
-Add a search box that searches TMDB by title and shows the results instead of the
-trending grid; clearing the box returns to trending.
+Create a branch called feature-search, then add a search box that searches TMDB
+by title and shows the results instead of the trending grid; clearing the box
+returns to trending. Commit it on that branch when it works.
 ```
 
-Check it live, refine, and keep it only if you like it.
+Check it live and refine. On your **host** you can see exactly what happened, because
+the working tree is shared:
+
+```bash
+git branch --show-current   # feature-search
+git log --oneline -3
+```
+
+Keep it (`git switch main && git merge feature-search`) or throw it away
+(`git switch main && git branch -D feature-search`) — the baseline you committed above
+is what makes the second option safe.
+
+> **Want the sandbox fully decoupled instead?** That's **clone mode**: the agent
+> edits a separate Git clone inside the sandbox, and its changes stay there until
+> you fetch them (via the `sandbox-<name>` remote on your host). Two caveats worth
+> knowing before you reach for it: clone mode is **fixed at create time**
+> (`sbx create --clone`), so you can't switch `now-showing` over mid-session — you'd
+> remove and recreate it; and it **creates no branch for you**, it just follows
+> whichever ref your host repo has checked out. See the
+> [Appendix](appendix-concepts.md#workspace-modes-direct-vs-clone).
 
 ## Checkpoint
 
@@ -57,9 +85,9 @@ Check it live, refine, and keep it only if you like it.
 - You've cancelled and redirected the agent at least once, on purpose.
 - You know how to spin up an isolated branch for a bigger feature.
 
-Next, give the agent richer TMDB access via an MCP server.
+Next, give the agent a host-side web-fetch tool via an MCP server.
 
 ---
 
 Prev ← [Step 8 — Open the Network](step-8-open-the-network.md) ·
-Next → [Step 10 — Attach TMDB MCP](step-10-attach-mcp.md)
+Next → [Step 10 — Attach a Fetch MCP](step-10-attach-mcp.md)

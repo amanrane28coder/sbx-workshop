@@ -46,16 +46,24 @@ real persistence, from a real database, running in the sandbox.
 ## Checkpoint
 
 Favorite a movie in the browser (on your host, <http://localhost:3001>) and
-reload — the star stays filled. Then ask the agent to confirm it's really in
-Redis:
+reload — the star stays filled. Then go and look at the data yourself, rather than
+taking the agent's word for it. On your **host**:
 
-```
-Is the Redis container running, and what's stored in it after I favorited a movie?
+```bash
+sbx exec now-showing docker ps                                    # the Redis container
+sbx exec now-showing docker exec <redis-container> redis-cli KEYS '*'
+sbx exec now-showing docker exec <redis-container> redis-cli TYPE <the-key>
 ```
 
-The star survived the reload because the state lives in Redis, not the browser.
+Nothing in the prompt dictated a data structure, so read the `TYPE` first and use the
+command that matches it — `SMEMBERS` for a set, `GET` for a string, `HGETALL` for a
+hash. Whichever it is, you should find the TMDB ids you starred.
+
+That's the proof: the state lives in Redis, on the sandbox's own Docker daemon, not in
+your browser — and `docker ps` there is a different daemon from your host's (compare
+`docker version` on each; the versions may not even match).
 
 ---
 
-Prev ← [Step 10 — Attach TMDB MCP](step-10-attach-mcp.md) ·
+Prev ← [Step 10 — Attach a Fetch MCP](step-10-attach-mcp.md) ·
 Next → [Step 12 — Reliable Integration Tests with Testcontainers](step-12-integration-tests-testcontainers.md)

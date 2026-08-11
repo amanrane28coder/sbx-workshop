@@ -19,18 +19,24 @@ already on your host's `3000` — map whatever you like). Open
 
 You'll see the Now Showing shell in an **error state** — the app runs, but the
 network to TMDB is still closed, so it can't load movies yet. That's exactly the
-boundary you open in Step 7. Seeing it live, without stepping into the sandbox,
+boundary you open in Step 8. Seeing it live, without stepping into the sandbox,
 is the point of port forwarding: every time the agent changes code and the dev
 server reloads, you see it here.
 
 ## Two gotchas
 
-- **Bind to all interfaces, dual-stack.** Forwarding only reaches a service
-  listening on all interfaces. On Linux, binding `::` is dual-stack (IPv6 *and*
-  IPv4), so both `localhost` (which usually resolves to the IPv6 loopback `::1`)
-  and `127.0.0.1` work; a service bound IPv4-only would answer on `127.0.0.1` but
-  not `localhost`. If the published port shows a blank page or won't connect, tell
-  the agent to bind the dev server to all interfaces (for `next dev`, `-H ::`).
+Read these *before* the checkpoint — the first one is the most common way this
+step goes wrong.
+
+- **Bind to all interfaces, dual-stack.** Notice that `--publish` created **two**
+  forwards: `127.0.0.1:3001` and `[::1]:3001`. That matters, because `localhost`
+  usually resolves to the IPv6 loopback `::1` first. Binding `::` inside the
+  sandbox is dual-stack (IPv6 *and* IPv4), so both `localhost` and `127.0.0.1`
+  reach the server. A server bound IPv4-only (`0.0.0.0`) answers on `127.0.0.1`
+  but **not** on `localhost`: the `::1` forward accepts the connection and then
+  has nothing to hand it to, so the request fails outright rather than falling
+  back. If `localhost` won't connect but `127.0.0.1` works, that's exactly this —
+  tell the agent to rebind the dev server (`-H ::`) and try again.
 - **Use `http://`, not `https://`.** The dev server is plain HTTP.
 
 ## Manage published ports
@@ -42,11 +48,15 @@ sbx ports now-showing --unpublish 3001:3000
 
 ## Checkpoint
 
-On your host, the published port answers:
+On your host, the published port answers on **both** loopback addresses:
 
 ```bash
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3001/    # 200
 curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3001/    # 200
 ```
+
+If the first returns `200` and the second returns `000`, the dev server is bound
+IPv4-only — see the first gotcha above, and have the agent rebind it with `-H ::`.
 
 …and <http://localhost:3001> shows the Now Showing shell in your browser (it
 can't load movies yet). The last boundary is the network — open it next.

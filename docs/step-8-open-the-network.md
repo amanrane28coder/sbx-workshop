@@ -51,10 +51,20 @@ open (now) = a working app, built by the agent, running in the sandbox, rendered
 on your host.
 
 > **Still a `401` instead of movies?** The app reached TMDB but didn't
-> authenticate. Recall [Step 2](step-2-set-the-api-token-secret.md): the secret
-> is substituted in request *headers*. If the agent wired the token another way
-> (say, a `?api_key=` URL parameter), tell it to authenticate with an
-> `Authorization: Bearer` header — that's where the proxy does the swap.
+> authenticate. Two causes, in the order worth checking:
+>
+> 1. **Wrong token type.** Run `sbx secret ls` on your host: the masked value should
+>    start `eyJ` (the v4 Read Access Token). If it looks like hex digits, that's the
+>    **v3 API key**, which only works as a `?api_key=` URL parameter — and the proxy
+>    only substitutes in *headers*, so it can never authenticate from inside the
+>    sandbox. Replace it with the v4 token and recreate the sandbox
+>    ([Step 2](step-2-set-the-api-token-secret.md) has the commands).
+> 2. **Token sent the wrong way.** If the secret is right, check how the agent wired
+>    it. If it used a `?api_key=` URL parameter, tell it to authenticate with an
+>    `Authorization: Bearer` header instead — that's where the swap happens.
+>
+> Ask the agent to print the exact status and body from TMDB; `"Invalid API key: You
+> must be granted a valid key."` points at cause 1.
 
 ## Checkpoint
 

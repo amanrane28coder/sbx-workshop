@@ -36,7 +36,8 @@ workflow:
 - that API is **token-gated** → you'll inject a **custom secret** that never
   enters the sandbox,
 - it runs a **dev server** → you'll use **port forwarding** to see it,
-- it benefits from **typed API access** → you'll attach a **TMDB MCP server**,
+- it benefits from **richer context** → you'll attach a **host-side fetch MCP
+  server** that reaches past the sandbox's network policy,
 - it grows a **stateful feature** (favorites) → you'll run **Redis** on the
   sandbox's own Docker daemon and test it with **Testcontainers** and
   **Playwright**, and
@@ -53,8 +54,9 @@ workflow:
 - How to give the agent a **role** with a skill so it works like a product owner,
   not a code vending machine.
 - How to **forward a port** and get real-time visual feedback in your browser.
-- How to attach an **MCP server** via `sbx mcp` — a host-side tool the agent
-  calls through a controlled channel, independent of the sandbox network policy.
+- How to attach an **MCP server** via `sbx mcp` — a tool that runs on your **host**, so
+  what it fetches isn't bound by the sandbox's network policy even though the agent's own
+  requests still are.
 - How to run **real backing services** (Redis), **integration tests**
   (Testcontainers), and **browser-based GUI tests** (Playwright) on the sandbox's
   own Docker daemon — no host setup.
@@ -65,9 +67,17 @@ workflow:
 
 ## Prerequisites
 
-- macOS ARM with [Homebrew](https://brew.sh/) and Docker.
-- A free [TMDB](https://www.themoviedb.org/signup) account and a v4 **API Read
-  Access Token** (Step 1 walks you through it).
+- macOS ARM with [Homebrew](https://brew.sh/) and Docker. **Start Docker before you
+  begin** — Step 10 runs an MCP server as a container on your host, and it fails with
+  an unhelpful error if Docker isn't running. (Steps 0–9 don't need it, so it's easy to
+  get a long way in before noticing.)
+- A **Claude account** to log the agent in. A fresh sandbox has no credentials: the
+  first time you attach you'll get an empty Claude prompt with a not-logged-in message,
+  and you type `/login` there (Step 3). An `ANTHROPIC_API_KEY` works too, if you'd
+  rather set it up in advance.
+- A free [TMDB](https://www.themoviedb.org/signup) account and the v4 **API Read Access
+  Token** — the long JWT starting `eyJ`, *not* the short hex "API Key (v3 auth)" listed
+  above it on the same page. Only the v4 token can work here (Step 2 explains why).
 - A GitHub account, for the ship step.
 - Comfort with the terminal. You do **not** need to be a Next.js expert — the
   agent writes the code; you drive.
@@ -88,12 +98,13 @@ ends at a state you can verify. The prompts you give the agent are in each step.
 | 6 | [Scaffold the App](docs/step-6-scaffold-the-app.md) | One prompt builds the Next.js + TS app |
 | 7 | [Forward the Port](docs/step-7-forward-the-port.md) | See the app in your host browser |
 | 8 | [Open the Network](docs/step-8-open-the-network.md) | Allow TMDB's domains, one at a time — the movies appear |
-| 9 | [Iterate](docs/step-9-iterate.md) | Prompt, watch, check, steer — and branch mode |
+| 9 | [Iterate](docs/step-9-iterate.md) | Prompt, watch, check, steer — and isolating a bigger change on a branch |
 | 10 | [Attach a Fetch MCP](docs/step-10-attach-mcp.md) | Register `mcp/fetch` via `sbx mcp`; give the agent host-side web fetch that bypasses the sandbox network policy |
 | 11 | [Add Favorites with Redis](docs/step-11-add-favorites-redis.md) | Run Redis via the sandbox's own Docker daemon; persist state |
 | 12 | [Integration Tests with Testcontainers](docs/step-12-integration-tests-testcontainers.md) | Test against real, ephemeral Redis — reliable, isolated |
 | 13 | [GUI Tests via Playwright Kit](docs/step-13-gui-tests-playwright.md) | Headless browser tests using a kit — no display server needed |
-| 14 | [Ship & Wrap-Up](docs/step-14-ship.md) | Commit from your host; pause and resume; what made it work |
+| 14 | [Drive it from Claude Desktop](docs/step-14-claude-desktop.md) | *Optional* — open the same workspace in the Claude Desktop app over SSH, and weigh what it costs |
+| 15 | [Ship & Wrap-Up](docs/step-15-ship.md) | Commit from your host; pause and resume; what made it work |
 
 **Reference:** [Appendix — Concepts & Reference](docs/appendix-concepts.md) —
 workspace clone mode, kits, network presets, secrets, and links to the official

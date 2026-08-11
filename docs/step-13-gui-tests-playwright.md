@@ -5,51 +5,70 @@ correctly. They don't tell you the UI is actually working: does the poster grid 
 Does the star toggle on click? Does the tooltip appear on hover?
 
 This step introduces **kits**: declarative bundles that make sandbox setup reproducible.
-You'll attach the Playwright kit to a fresh sandbox and have the agent write end-to-end
-browser tests against the running app.
+You'll add the Playwright kit to the sandbox you've been building in, and have the agent
+write end-to-end browser tests against the running app.
 
 ---
 
 ## What a kit is
 
-A kit is a directory containing a `spec.yml` and an optional `files/` tree. The spec
+A kit is a directory containing a spec file (`spec.yml` or `spec.yaml`) and an optional
+`files/` tree. The spec
 declares what to install, which network domains to allow, and what environment variables
-to set. `sbx` materializes it at sandbox creation time. You commit the directory to git
-and anyone on your team runs one command to get the same configured environment.
+to set. You can hand a kit to a brand-new sandbox at creation time (`sbx create --kit`),
+or add one to a sandbox that already exists — which is what we'll do here, since
+`now-showing` is already carrying an app. You commit the directory to git and anyone on
+your team runs one command to get the same configured environment.
 
-The `playwright` kit from [`mdelapenya/sbx-kits`](https://github.com/mdelapenya/sbx-kits)
-is a **mixin** — it adds capability to the built-in Claude agent without replacing it.
-It installs Chromium headlessly, sets `PLAYWRIGHT_BROWSERS_PATH`, and allowlists the
-CDN domains needed to download the browser binaries.
+The `playwright` kit from
+[`docker/sbx-kits-contrib`](https://github.com/docker/sbx-kits-contrib) is a **mixin** —
+it adds capability to the built-in Claude agent without replacing it. It installs the
+Playwright CLI and `@playwright/test` with Chromium into a shared system browsers path
+(so the non-root agent can launch them), sets `PLAYWRIGHT_BROWSERS_PATH`, and allowlists
+the CDN and apt domains needed to download the browser and its OS libraries.
 
 ---
 
 ## 13.1 Get the kit
 
-Clone the sbx-kits repository somewhere outside the workshop workspace:
+Clone the community kits repository somewhere outside the workshop workspace:
 
 ```bash
-git clone https://github.com/mdelapenya/sbx-kits ~/sbx-kits
+git clone https://github.com/docker/sbx-kits-contrib ~/sbx-kits-contrib
 ```
 
 Validate the kit before using it:
 
 ```bash
-sbx kit validate ~/sbx-kits/playwright/
+sbx kit validate ~/sbx-kits-contrib/playwright/
 ```
 
-A clean validation exits 0. If anything is wrong with the spec, it surfaces here
-before sandbox creation.
+A clean validation prints `VALID: …` and exits 0. If anything is wrong with the spec —
+a field the current schema doesn't recognise, say — it surfaces here rather than
+half-way through applying the kit. Worth doing with any kit you didn't write.
+
+> You can skip the clone entirely and point `sbx` straight at the repo:
+> `sbx kit add now-showing git+https://github.com/docker/sbx-kits-contrib.git#dir=playwright`.
+> Cloning first is handy here because it lets you read the `spec.yml` and validate it
+> before you run it.
 
 ---
 
 ## 13.2 Apply the kit to the sandbox
 
-Apply the Playwright kit to the running sandbox:
+Add the Playwright kit to the existing sandbox — sandbox name first, then the kit:
 
 ```bash
-sbx kit add --name now-showing --kit ~/sbx-kits/playwright/ claude
+sbx kit add now-showing ~/sbx-kits-contrib/playwright/
 ```
+
+> **This recreates the sandbox's container**, appending the kit to its original kit
+> list — and that's fine, because your work comes with it. Everything the agent has
+> built is preserved: installed packages, Docker images (including the Redis from
+> [Step 11](step-11-add-favorites-redis.md)), volumes, and the agent's own session
+> history. Your workspace is untouched either way, since it's bind-mounted from your
+> host. What does *not* survive is **running processes** — so the dev server stops,
+> which is why 13.3 restarts it.
 
 The kit runs its install commands once: installs the Playwright CLI, downloads
 Chromium into `/opt/ms-playwright`, and sets permissions so the non-root agent can
@@ -62,7 +81,7 @@ hosts) is applied automatically — no extra `sbx policy allow` commands needed.
 Re-attach the agent to pick up the new environment:
 
 ```bash
-sbx run now-showing
+sbx run --name now-showing
 ```
 
 Verify Playwright is available by asking the agent:
@@ -73,10 +92,11 @@ Is Playwright installed? What version?
 
 ---
 
-## 13.3 Make sure the dev server is running
+## 13.3 Restart the dev server
 
-The app needs to be serving on port 3000 for Playwright to hit it. If you stopped it,
-ask the agent to restart it:
+Adding the kit recreated the container, so the dev server is no longer running — the
+app needs to be serving on port 3000 for Playwright to hit it. Ask the agent to start
+it again:
 
 ```
 Start the dev server on port 3000.
@@ -90,7 +110,36 @@ sbx ports now-showing --publish 3001:3000
 
 ---
 
-## 13.4 Take a screenshot to confirm Playwright can reach the app
+## 13.4 Allow the poster host — the browser is *inside* the sandbox now
+
+If you already allowed `image.tmdb.org` back in [Step 8](step-8-open-the-network.md),
+skip ahead — you're covered. If you didn't, this is where it catches up with you, and
+the reason is worth understanding.
+
+It depends on **who fetches the posters**, which is the same fork Step 8 flagged:
+
+- If the agent rendered posters as plain `<img src="https://image.tmdb.org/…">`, the
+  fetch happens in whatever browser loads the page. At <http://localhost:3001> that's
+  **your host** browser, so the request never touches the sandbox's network and no rule
+  was needed.
+- If instead the app fetches images **server-side** — Next.js's `<Image>` component
+  proxies them through `/_next/image`, for instance — the request comes from inside the
+  sandbox and the policy governs it, so you'd have hit this at Step 8 already.
+
+Playwright changes the first case. Its Chromium runs **inside** the sandbox, so those
+`<img>` requests become sandbox egress. Allow the poster host on your **host**:
+
+```bash
+sbx policy allow network image.tmdb.org
+```
+
+Skip it and the app still looks like it works — cards, titles, years, and rating badges
+all render — but every poster is an empty box showing its `alt` text, and
+`sbx policy log` shows the denials piling up against `image.tmdb.org`. That's the point
+worth taking away: *where* a request originates decides whether the policy governs it,
+and moving the browser inside the sandbox moves the boundary.
+
+## 13.5 Take a screenshot to confirm Playwright can reach the app
 
 Before writing tests, verify Playwright can actually see the app:
 
@@ -99,12 +148,13 @@ Take a screenshot of http://localhost:3000 and describe what you see.
 ```
 
 Chromium runs headlessly — no display server needed. If it can reach the app, you'll
-get a description of the poster grid. If it can't, the agent will report the error
-and you can diagnose before writing tests.
+get a description of the poster grid, **posters included**. If the posters are blank,
+revisit 13.4. If it can't reach the app at all, the agent will report the error and you
+can diagnose before writing tests.
 
 ---
 
-## 13.5 Ask the agent to write Playwright tests
+## 13.6 Ask the agent to write Playwright tests
 
 ```
 The dev server is running on port 3000. Write Playwright tests that cover the UI:
@@ -145,4 +195,4 @@ and network rules, but the same mechanism handles anything you'd set up by hand.
 ---
 
 Prev ← [Step 12 — Integration Tests with Testcontainers](step-12-integration-tests-testcontainers.md) ·
-Next → [Step 14 — Ship](step-14-ship.md)
+Next → [Step 14 — Drive the Sandbox from Claude Desktop](step-14-claude-desktop.md)

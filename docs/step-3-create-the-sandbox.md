@@ -9,7 +9,7 @@ From the workshop repo root:
 
 ```bash
 sbx create --name now-showing claude .
-sbx run now-showing
+sbx run --name now-showing
 ```
 
 `sbx create` spins up a **microVM** — its own Docker daemon, filesystem, and
@@ -19,13 +19,21 @@ servers, and rewrite files freely; nothing it does reaches your host beyond the
 mounted workspace. Inside the sandbox, that freedom isn't reckless — it's the
 agent doing its job.
 
-> **Where things run.** You drive the **agent** with `sbx run now-showing`, and it
+> **Where things run.** You drive the **agent** with `sbx run --name now-showing`, and it
 > does the work *inside* the sandbox — building, installing, running servers and
 > containers. Your own commands are on your **host**: `sbx …`, `git`, and your
 > browser. To check something inside the sandbox, the simplest path is to **ask
 > the agent** — no need to memorize CLI commands. (Prefer to poke around yourself?
 > Open a shell with `sbx exec -it now-showing bash`, and `exit` when you're done —
 > otherwise the next `sbx …` command runs in the wrong place.)
+
+> **You have to log the agent in — type `/login`.** A fresh sandbox has no Claude
+> credentials of its own, and nothing walks you through it. `sbx run` drops you at an
+> ordinary, empty Claude prompt with a **not-logged-in message in red**; if you just
+> start typing your first instruction, it won't work. Type **`/login`** and complete the
+> flow. Do it once — the credential is stored on your host and the proxy supplies it
+> from then on, including after `sbx stop`. (Prefer to set it up before you ever attach?
+> On your host: `echo "$ANTHROPIC_API_KEY" | sbx secret set anthropic`.)
 
 ## Checkpoint
 

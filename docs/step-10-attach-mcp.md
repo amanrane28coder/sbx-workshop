@@ -13,9 +13,20 @@ sandbox. You'll then use it to enrich the app with Wikipedia summaries for each 
 
 ## How `sbx mcp` works
 
-MCP servers registered with `sbx mcp` run **on the host**, not inside the sandbox.
-The agent calls through the MCP protocol; the server makes the real HTTP request from
-the host's network. Two consequences:
+MCP servers registered with `sbx mcp` run **on the host**, not inside the sandbox. You
+can see this for yourself once you've loaded one: the `mcp/fetch` image shows up in
+`docker images` on your **host**, and is nowhere to be found in the sandbox's own
+daemon (`sbx exec now-showing docker images`).
+
+There are two hops, and only one of them is yours to govern:
+
+1. **agent → gateway**, inside the sandbox. This *is* subject to the policy, and it's
+   allowed for you — `sbx policy log` lists `mcp-gateway.docker.internal` as a
+   `<daemon-managed alias>`.
+2. **gateway → the internet**, from your host. This is ordinary host traffic; the
+   sandbox's network policy has no say in it.
+
+Two consequences:
 
 1. The fetch can reach domains not in the sandbox's allow list (Wikipedia is
    default-denied in the sandbox, but the host-side MCP server isn't bound by that).
@@ -24,32 +35,19 @@ the host's network. Two consequences:
 
 ---
 
-## 10.1 Enable the `sbx mcp` subtree
-
-The `sbx mcp` commands are hidden until `SBX_MCP_URL` is set. Point it at the public
-MCP community registry:
-
-```bash
-export SBX_MCP_URL=https://registry.modelcontextprotocol.io
-```
-
-Restart the sbx daemon so it picks up the variable:
-
-```bash
-sbx daemon stop
-sbx daemon start -d
-```
-
-Confirm the subtree is now available:
+## 10.1 Check the `sbx mcp` commands
 
 ```bash
 sbx mcp --help
 ```
 
-You should see subcommands: `add`, `ls`, `inspect`, `load`, `rm`.
+You should see subcommands: `add`, `auth`, `inspect`, `load`, `ls`, `rm`.
 
-> `SBX_MCP_URL` is a per-shell variable. If you open a new terminal, set it again —
-> or add it to your shell's rc file (`~/.zshrc`, `~/.bashrc`).
+> **This step needs Docker running on your host.** Everything up to now has gone
+> through `sbx`'s own runtime, so Docker Desktop being closed wouldn't have stopped
+> you. The MCP server below runs as a container **on your host**, so start Docker
+> before continuing — otherwise `sbx mcp load` fails with an opaque
+> `502 … calling "initialize": EOF` that says nothing about Docker.
 
 ---
 
@@ -69,14 +67,15 @@ Breaking that down:
   flag keeps stdin open — that's what makes stdio transport work; without it sbx can't
   pipe JSON-RPC into the container.
 
-Inspect it to confirm the registration and see what tools it exposes:
+Inspect it to confirm the registration:
 
 ```bash
 sbx mcp inspect fetch-tool
 ```
 
-You'll see the tool list — a `fetch` tool that takes a URL and returns the page content
-as markdown.
+This prints the registration — name, type, the resolved command — but **not** the list
+of tools the server exposes; `sbx` doesn't start the server to enumerate them. You'll
+see the `fetch` tool itself once it's loaded into the sandbox and the agent uses it.
 
 List all registered servers:
 
@@ -95,7 +94,7 @@ sbx mcp ls
 Attach to the running sandbox:
 
 ```bash
-sbx run now-showing
+sbx run --name now-showing
 ```
 
 Ask the agent to fetch a Wikipedia URL directly:
@@ -132,18 +131,24 @@ Back in the agent terminal, ask the same question naturally — don't tell it wh
 Look up The Dark Knight on Wikipedia and give me the key points.
 ```
 
-The agent now has a `fetch` tool available. It reaches for it rather than making a
-raw HTTP request, because that's the tool it has. Same task, same sandbox, same
-session — what changed is the set of capabilities available to it.
+The agent now has a `fetch` tool available, and the lookup succeeds. Same task, same
+sandbox, same session — what changed is the set of capabilities available to it.
 
-Check the policy log again:
+Ask it which tool it used. Expect an honest answer like *"the MCP gateway's `fetch`
+tool — my own direct fetch returned 403"*: agents typically try a direct HTTP request
+first and fall back to the MCP tool once it's refused.
 
 ```bash
 sbx policy log
 ```
 
-No new Wikipedia entry. The sandbox's network never touched wikipedia.org — the host-
-side MCP server did.
+Because of that first attempt, you'll likely see the `en.wikipedia.org` blocked count
+**tick up**, not stay still. That's the direct attempt being denied — not the MCP fetch.
+
+What you won't see is a new `en.wikipedia.org` entry for the MCP call, because that
+request left from your host. You *will* see the `mcp-gateway.docker.internal` count rise:
+that's hop 1, the agent reaching the gateway from inside the sandbox. The domain the
+agent actually wanted never appears.
 
 ---
 
@@ -196,10 +201,10 @@ tool the **agent** invokes through MCP runs host-side and bypasses the policy; t
 ## Checkpoint
 
 - [ ] `sbx mcp ls` shows `fetch-tool`.
-- [ ] `sbx mcp inspect fetch-tool` lists the `fetch` tool.
+- [ ] `sbx mcp inspect fetch-tool` shows the registration (name, type, command).
 - [ ] Direct Wikipedia fetch from inside the sandbox returns a 403 (blocked by policy).
-- [ ] After `sbx mcp load`, the agent retrieves Wikipedia content via the MCP tool.
-- [ ] `sbx policy log` shows no Wikipedia entry after the MCP-mediated fetch.
+- [ ] After `sbx mcp load`, the agent retrieves Wikipedia content via the MCP tool, and
+      says so when asked which tool it used.
 - [ ] Movie poster grid shows "Did you know?" tooltips with Wikipedia content.
 - [ ] If the app fetches Wikipedia at request time, `en.wikipedia.org` is allowed in the policy (10.5).
 

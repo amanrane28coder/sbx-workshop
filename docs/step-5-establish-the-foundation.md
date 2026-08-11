@@ -56,6 +56,16 @@ said so. That's the role working.
 
 ## Checkpoint
 
+First confirm the artifact exists. The workspace is shared, so the file the agent
+just wrote is already on your **host** — read it there:
+
+```bash
+cat .claude/skills/product-owner/SKILL.md
+```
+
+You should see the `name: product-owner` frontmatter, the vision, the TMDB model, and
+the backlog in the order you asked for. Then check the behaviour:
+
 Asked about the app, the agent answers *from the skill*: it states the v1
 acceptance criteria and the backlog order, and proposes the poster grid as the
 first build — because that's the top of the backlog, not because you told it to.

@@ -23,8 +23,14 @@ The app you're about to build reads live data from
 
 1. Create an account at <https://www.themoviedb.org/signup>.
 2. Go to **Settings → API** and request access on the **Developer** plan (free).
-3. Copy your **API Read Access Token (v4 auth)** — the long token string. That's
-   what the app will authenticate with.
+3. Copy your **API Read Access Token (v4 auth)** — the long token string, which starts
+   `eyJ`. That's what the app will authenticate with.
+
+> **Not the "API Key (v3 auth)".** The same page lists both, with the short hex v3 key
+> first. Only the v4 token works in this workshop: a v3 key can only be sent as a
+> `?api_key=` URL parameter, and the sandbox proxy only substitutes secrets in request
+> *headers* — so a v3 key produces a `401` that nothing downstream can fix.
+> [Step 2](step-2-set-the-api-token-secret.md) covers the why.
 
 ## Get the workshop
 
@@ -39,7 +45,7 @@ cd sbx-workshop
 ## Checkpoint
 
 ```bash
-sbx --version   # prints a version
+sbx version   # prints a version
 ```
 
 You have `sbx` installed, the Balanced policy chosen, a TMDB v4 token in hand,
