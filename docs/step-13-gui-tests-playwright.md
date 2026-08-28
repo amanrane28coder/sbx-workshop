@@ -17,8 +17,8 @@ A kit is a directory containing a spec file (`spec.yml` or `spec.yaml`) and an o
 declares what to install, which network domains to allow, and what environment variables
 to set. You can hand a kit to a brand-new sandbox at creation time (`sbx create --kit`),
 or add one to a sandbox that already exists — which is what we'll do here, since
-`now-showing` is already carrying an app. You commit the directory to git and anyone on
-your team runs one command to get the same configured environment.
+`now-showing` is already carrying an app. Push the directory to a registry as an OCI
+artifact and anyone on your team runs one command to get the same configured environment.
 
 The `playwright` kit from
 [`docker/sbx-kits-contrib`](https://github.com/docker/sbx-kits-contrib) is a **mixin** —
@@ -29,28 +29,38 @@ the CDN and apt domains needed to download the browser and its OS libraries.
 
 ---
 
-## 13.1 Get the kit
+## 13.1 Read the kit before you run it
 
-Clone the community kits repository somewhere outside the workshop workspace:
-
-```bash
-git clone https://github.com/docker/sbx-kits-contrib ~/sbx-kits-contrib
-```
-
-Validate the kit before using it:
+Every kit in `sbx-kits-contrib` is published as an OCI artifact on Docker Hub under
+`docker.io/sbx/<kit>-kit`, so there's nothing to clone. Look at what this one declares:
 
 ```bash
-sbx kit validate ~/sbx-kits-contrib/playwright
+sbx kit inspect docker.io/sbx/playwright-kit:latest
 ```
 
-A clean validation prints `VALID: …` and exits 0. If anything is wrong with the spec —
-a field the current schema doesn't recognise, say — it surfaces here rather than
-half-way through applying the kit. Worth doing with any kit you didn't write.
+`inspect` pulls the artifact and prints what the spec declares — install commands,
+network allowlist, environment variables, the instructions it hands the agent — without
+applying any of it. Worth doing with any kit you didn't write.
 
-> You can skip the clone entirely and point `sbx` straight at the repo:
-> `sbx kit add now-showing git+https://github.com/docker/sbx-kits-contrib.git#dir=playwright`.
-> Cloning first is handy here because it lets you read the `spec.yml` and validate it
-> before you run it.
+The artifacts are signed in CI, so you can also check that this one came from the
+repository it claims to:
+
+```bash
+sbx kit verify docker.io/sbx/playwright-kit:latest \
+  --certificate-identity "https://github.com/docker/sbx-kits-contrib/.github/workflows/publish-artifact.yml@refs/heads/main" \
+  --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+```
+
+> **`:latest` tracks `main`.** For anything you want reproducible, pin by digest
+> (`docker.io/sbx/playwright-kit@sha256:…`) and re-pin deliberately. `latest` is fine for
+> a workshop.
+
+> **Other ways to name the same kit.** `--kit` and `sbx kit add` also accept a git URL
+> (`git+https://github.com/docker/sbx-kits-contrib.git#dir=playwright`, with an optional
+> `&ref=` to pin a tag or SHA), a local directory, or a `.zip`. Reach for the local
+> directory when you're *editing* a kit — that's also where `sbx kit validate ./playwright`
+> comes in, the author-time schema check. It takes a local path or a git URL, not an OCI
+> reference: a published artifact was already validated in CI.
 
 ---
 
@@ -59,11 +69,12 @@ half-way through applying the kit. Worth doing with any kit you didn't write.
 Add the Playwright kit to the existing sandbox — sandbox name first, then the kit:
 
 ```bash
-sbx kit add now-showing ~/sbx-kits-contrib/playwright
+sbx kit add now-showing docker.io/sbx/playwright-kit:latest
 ```
 
-> **No trailing slash.** Shell tab-completion adds one to directory paths, and `sbx`
-> rejects it — the kit reference has to be a canonical absolute path:
+> **If you point at a local directory instead, no trailing slash.** Shell tab-completion
+> adds one, and `sbx` rejects it — a local kit reference has to be a canonical absolute
+> path:
 >
 > ```
 > ERROR: recreate sandbox: request failed: 400 Bad Request: kit_refs:
@@ -71,7 +82,7 @@ sbx kit add now-showing ~/sbx-kits-contrib/playwright
 > canonical (expected "/Users/you/sbx-kits-contrib/playwright")
 > ```
 >
-> Drop the `/` and run it again.
+> Drop the `/` and run it again. OCI references don't have this problem.
 
 > **This recreates the sandbox's container**, appending the kit to its original kit
 > list — and that's fine, because your work comes with it. Everything the agent has

@@ -85,8 +85,14 @@ the point.
 Want the agent to run against a **local** model instead of a hosted API? Docker
 Desktop's **Model Runner** serves models on your machine, and the
 [`claude-model-runner` kit](https://github.com/docker/sbx-kits-contrib/tree/main/claude-model-runner)
-wires Claude in the sandbox up to it. It's a natural next experiment — and a good
-first excuse to write your own [kit](appendix-concepts.md).
+wires Claude in the sandbox up to it — same one-command apply as Step 13:
+
+```bash
+sbx kit add now-showing docker.io/sbx/claude-model-runner-kit:latest
+```
+
+It's a natural next experiment — and a good first excuse to write your own
+[kit](appendix-concepts.md).
 
 ---
 

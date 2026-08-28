@@ -134,11 +134,26 @@ at startup:
 - **sandbox** kits define a whole agent from scratch (image, entrypoint, network,
   credentials).
 
+A kit reference can be a local directory, a `.zip`, a `git+https://…` URL, or an
+OCI registry reference. **OCI is the form you want for consuming a kit**: nothing
+to clone, it pins like any other image, and it carries a signature and SLSA
+provenance. Every kit in
+[`docker/sbx-kits-contrib`](https://github.com/docker/sbx-kits-contrib) is
+published to Docker Hub as `docker.io/sbx/<kit>-kit`.
+
 ```bash
-sbx run <agent> --kit ./my-kit/       # a local dir, a .zip, a git URL, or an OCI ref
-sbx kit validate ./my-kit/            # author-time checks
-sbx kit pack ./my-kit/ -o kit.zip     # package for sharing
+# consuming a published kit
+sbx kit inspect docker.io/sbx/playwright-kit:latest    # read it before you run it
+sbx run <agent> --kit docker.io/sbx/playwright-kit:latest
+sbx kit add <sandbox> docker.io/sbx/playwright-kit:latest   # onto a live sandbox
+
+# authoring your own
+sbx kit validate ./my-kit/            # author-time checks (local path or git ref)
+sbx kit pack ./my-kit/ -o kit.zip     # package as a ZIP
+sbx kit push ./my-kit/ <registry>/<name>:<tag>   # publish as an OCI artifact
 ```
+
+Prefer a digest (`…@sha256:…`) over `:latest` for anything reproducible.
 
 This workshop configures the network and secret by hand so you see each moving
 part; a kit is how you'd package that setup for a team afterward.
