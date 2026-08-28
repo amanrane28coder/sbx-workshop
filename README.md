@@ -78,6 +78,9 @@ workflow:
 - A free [TMDB](https://www.themoviedb.org/signup) account and the v4 **API Read Access
   Token** — the long JWT starting `eyJ`, *not* the short hex "API Key (v3 auth)" listed
   above it on the same page. Only the v4 token can work here (Step 2 explains why).
+  **Get this before you start:** the request form needs email verification plus real
+  contact details (name, postal address, phone), so budget 5–10 minutes. Step 1 has a
+  field-by-field guide.
 - A GitHub account, for the ship step.
 - Comfort with the terminal. You do **not** need to be a Next.js expert — the
   agent writes the code; you drive.

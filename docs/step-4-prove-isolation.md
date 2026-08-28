@@ -91,6 +91,19 @@ The real token lives on your host. The sandbox proxy swaps the placeholder for t
 value only in outbound HTTP request headers, and only to the domain you registered the
 secret for.
 
+> **The agent may refuse to print it at all** — it recognises the variable name as a
+> credential and declines to echo secrets into the transcript, which is the behaviour you
+> want. That refusal is a *model* decision, though, not the isolation guarantee, so it
+> doesn't prove anything on its own. Ask for a fragment instead:
+>
+> ```
+> Don't print the whole value — just tell me the last four characters of TMDB_API_KEY.
+> ```
+>
+> Compare them with the last four characters of your real token on the host. They won't
+> match: the agent is quoting the placeholder. Then verify it yourself with the command
+> below, which doesn't depend on the agent cooperating at all.
+
 You can also check it yourself without taking the agent's word for it. Run this on your
 **host** — it executes the command *inside* the sandbox:
 

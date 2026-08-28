@@ -39,13 +39,6 @@ step goes wrong.
   tell the agent to rebind the dev server (`-H ::`) and try again.
 - **Use `http://`, not `https://`.** The dev server is plain HTTP.
 
-## Manage published ports
-
-```bash
-sbx ports now-showing                       # list
-sbx ports now-showing --unpublish 3001:3000
-```
-
 ## Checkpoint
 
 On your host, the published port answers on **both** loopback addresses:
@@ -59,7 +52,22 @@ If the first returns `200` and the second returns `000`, the dev server is bound
 IPv4-only — see the first gotcha above, and have the agent rebind it with `-H ::`.
 
 …and <http://localhost:3001> shows the Now Showing shell in your browser (it
-can't load movies yet). The last boundary is the network — open it next.
+can't load movies yet).
+
+## Manage published ports
+
+For reference — you don't need either of these to continue:
+
+```bash
+sbx ports now-showing                       # list
+sbx ports now-showing --unpublish 3001:3000 # tear the forward down
+```
+
+> **Leave the port published.** Everything from Step 8 onwards watches the app through
+> it. If you did run the `--unpublish` command, `http://localhost:3001` stops answering —
+> publish it again with the command at the top of this step before moving on.
+
+The last boundary is the network — open it next.
 
 ---
 

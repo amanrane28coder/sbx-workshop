@@ -40,7 +40,7 @@ git clone https://github.com/docker/sbx-kits-contrib ~/sbx-kits-contrib
 Validate the kit before using it:
 
 ```bash
-sbx kit validate ~/sbx-kits-contrib/playwright/
+sbx kit validate ~/sbx-kits-contrib/playwright
 ```
 
 A clean validation prints `VALID: …` and exits 0. If anything is wrong with the spec —
@@ -59,8 +59,19 @@ half-way through applying the kit. Worth doing with any kit you didn't write.
 Add the Playwright kit to the existing sandbox — sandbox name first, then the kit:
 
 ```bash
-sbx kit add now-showing ~/sbx-kits-contrib/playwright/
+sbx kit add now-showing ~/sbx-kits-contrib/playwright
 ```
+
+> **No trailing slash.** Shell tab-completion adds one to directory paths, and `sbx`
+> rejects it — the kit reference has to be a canonical absolute path:
+>
+> ```
+> ERROR: recreate sandbox: request failed: 400 Bad Request: kit_refs:
+> kit_refs[0] "/Users/you/sbx-kits-contrib/playwright/": absolute path is not
+> canonical (expected "/Users/you/sbx-kits-contrib/playwright")
+> ```
+>
+> Drop the `/` and run it again.
 
 > **This recreates the sandbox's container**, appending the kit to its original kit
 > list — and that's fine, because your work comes with it. Everything the agent has
