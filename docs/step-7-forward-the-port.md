@@ -10,8 +10,15 @@ Publish the port.
 On your **host** (in a separate terminal):
 
 ```bash
-sbx ports now-showing --publish 3001:3000
+sbx --app-name workshop ports now-showing --publish 3001:3000
 ```
+
+> **First time in a second terminal.** If you took the
+> `export DOCKER_SANDBOXES_APP_NAME=workshop` shortcut from
+> [Step 1](step-1-install-and-log-in.md) instead of typing the flag, this new shell
+> doesn't have it — export it again here, or use the flag as written. Get it wrong
+> and the command fails with "sandbox not found": `now-showing` lives on the
+> `workshop` daemon, and your live daemon has never heard of it.
 
 Host **3001** → sandbox **3000** (we use `3001` to avoid colliding with anything
 already on your host's `3000` — map whatever you like). Open
@@ -59,8 +66,8 @@ can't load movies yet).
 For reference — you don't need either of these to continue:
 
 ```bash
-sbx ports now-showing                       # list
-sbx ports now-showing --unpublish 3001:3000 # tear the forward down
+sbx --app-name workshop ports now-showing                       # list
+sbx --app-name workshop ports now-showing --unpublish 3001:3000 # tear it down
 ```
 
 > **Leave the port published.** Everything from Step 8 onwards watches the app through

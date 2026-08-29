@@ -69,9 +69,9 @@ done: `rm "$PROBE"`.
 > proves nothing. The sandbox is a full VM with its *own* `/etc`, so `/etc/shadow`
 > exists in there. Ask the agent to read it and you'll get "Permission denied" — not
 > because of any host boundary, but because the agent runs as an unprivileged user.
-> Run `sbx exec -u root now-showing cat /etc/shadow` and it reads out fine. Neither
-> result tells you anything about your host, which is why the test above uses a path
-> only your host has.
+> Run `sbx --app-name workshop exec -u root now-showing cat /etc/shadow` and it reads
+> out fine. Neither result tells you anything about your host, which is why the test
+> above uses a path only your host has.
 
 This is mount-table isolation, not a prompt restriction. You can ask the agent to try
 anything; it has no path to reach the host filesystem beyond the mounted workspace.
@@ -108,7 +108,7 @@ You can also check it yourself without taking the agent's word for it. Run this 
 **host** — it executes the command *inside* the sandbox:
 
 ```bash
-sbx exec now-showing sh -c 'echo $TMDB_API_KEY'
+sbx --app-name workshop exec now-showing sh -c 'echo $TMDB_API_KEY'
 ```
 
 Note the single quotes: they keep your host shell from expanding the variable before it

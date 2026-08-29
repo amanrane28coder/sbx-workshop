@@ -4,6 +4,85 @@ Deeper reference for the concepts the workshop uses. Read it on demand — you
 don't need it to start. Everything here is drawn from the
 [official Docker Sandboxes documentation](https://docs.docker.com/ai/sandboxes/).
 
+## Isolated daemon instances: `--app-name`
+
+Every `sbx` command in this workshop is written as:
+
+```bash
+sbx --app-name workshop <command> ...
+```
+
+[Step 1](step-1-install-and-log-in.md) explains why in workshop terms; this is the
+reference.
+
+> **The examples throughout this appendix carry `--app-name workshop`** so you can
+> paste them mid-workshop. Outside the workshop, drop the flag — the commands are
+> otherwise unchanged, and you almost certainly want your default daemon rather than
+> one [Step 15](step-15-ship.md) tells you to wipe.
+
+**What it does.** `sbx` resolves all of its own paths from an *application name*,
+which defaults to `sandboxes`. `--app-name` overrides it, and everything path-derived
+moves with it:
+
+| What | Consequence |
+|------|-------------|
+| The daemon socket | `--app-name workshop` starts and talks to a **separate `sandboxd`**, running alongside your default one |
+| State directory | Sandboxes, their disks, published ports, MCP registrations |
+| Config directory | The network policy and its preset, the first-login marker |
+| Secret store | Built-in and custom secrets alike |
+| Cache | Images and other cached artifacts, re-downloaded on first use |
+| Credential store | Its own keychain entry (`sandboxes-auth-workshop`, vs. `sandboxes-auth`) — so `sbx --app-name workshop login` is a **separate sign-in** |
+| SSH config block | `Host *.sbx-workshop` instead of `Host *.sbx` — the CLI reference: *"named app instances use `ssh <name>.sbx-<app>`"* (see [Step 14](step-14-claude-desktop.md)) |
+
+Two app names are two independent installations sharing one binary. Nothing is
+shared between them, and each auto-starts its own daemon on first use.
+
+**Your login is included in that**, which surprises people: being signed in on your
+default install grants the `workshop` app nothing, and vice versa. `login`, `logout`,
+and the auth check all read the app-suffixed store, so the flag belongs on `sbx login`
+exactly as much as on any other command. Omit it there and you refresh the wrong
+install's session while the workshop's stays empty — which surfaces later as
+apparently random re-login prompts.
+
+**What it does *not* isolate.** The **host itself**. Your host Docker daemon is
+shared, which is what [Step 10](step-10-attach-mcp.md) relies on — the `mcp/fetch`
+container runs there, outside any of this. And while the managed SSH block is
+app-scoped, both instances write into the same `~/.ssh/config` file.
+
+**Placement.** It's a persistent flag on the root command, so it goes immediately
+after `sbx`, before the subcommand — and, critically, **before any `--`**:
+
+```bash
+sbx --app-name workshop run --name now-showing -- -c   # ✅ sbx sees the flag
+sbx run --name now-showing -- --app-name workshop -c   # ❌ the agent gets it
+```
+
+**Environment variable.** `--app-name` sets `DOCKER_SANDBOXES_APP_NAME`, and reads
+it when the flag is absent, so these are equivalent:
+
+```bash
+sbx --app-name workshop policy ls
+DOCKER_SANDBOXES_APP_NAME=workshop sbx policy ls
+export DOCKER_SANDBOXES_APP_NAME=workshop && sbx policy ls   # for the whole shell
+```
+
+The export is per-shell, which is the trap: a second terminal without it silently
+addresses your live daemon.
+
+**Cleanup.** `sbx --app-name workshop reset --force` tears down that app's daemon
+and every directory behind it. Use `--preserve-secrets` to keep the secret store.
+
+**Caveats.**
+
+- `--app-name` is **hidden**: it does not appear in `sbx --help` and is documented
+  as being for development and debugging. It is not part of the supported surface,
+  so treat it as a convenience for throwaway environments — which is exactly what a
+  workshop is — rather than something to build a team workflow on.
+- Each running app name means another `sandboxd` and its resources. Reset the ones
+  you're finished with.
+
+📖 [`sbx` CLI reference](https://docs.docker.com/reference/cli/sbx/)
+
 ## Workspace modes: direct vs clone
 
 Your project directory is shared with the sandbox via a **filesystem
@@ -47,11 +126,12 @@ enforces the policy. On first run you pick a preset:
 The policy is **live-editable** — no restart needed:
 
 ```bash
-sbx policy allow network api.example.com                 # allow a host
-sbx policy allow network "a.example.com,*.example.org"   # several at once
-sbx policy allow network --sandbox <name> api.example.com # scope to one sandbox
-sbx policy ls                                             # active rules
-sbx policy log                                            # what was blocked and why
+sbx --app-name workshop policy allow network api.example.com     # allow a host
+sbx --app-name workshop policy allow network "a.example.com,*.example.org"
+sbx --app-name workshop policy allow network --sandbox <name> api.example.com
+sbx --app-name workshop policy ls    # active rules
+sbx --app-name workshop policy log   # what was blocked and why
+sbx --app-name workshop policy init balanced   # set the preset non-interactively
 ```
 
 Non-HTTP TCP (e.g. SSH) needs explicit rules; UDP and ICMP are blocked at the
@@ -69,8 +149,10 @@ sandbox sees only a sentinel value."*
   to inject:
 
   ```bash
-  sbx secret set github -t "$(gh auth token)"                    # global, all sandboxes
-  sbx secret set --sandbox <name> github -t "$(gh auth token)"   # one sandbox only
+  # global (to this app name), all sandboxes
+  sbx --app-name workshop secret set github -t "$(gh auth token)"
+  # one sandbox only
+  sbx --app-name workshop secret set --sandbox <name> github -t "$(gh auth token)"
   ```
 
   Inside the VM the env var holds a proxy-managed sentinel rather than your token —
@@ -83,7 +165,7 @@ sandbox sees only a sentinel value."*
   real value:
 
   ```bash
-  sbx secret set-custom \
+  sbx --app-name workshop secret set-custom \
     --host api.example.com \
     --env API_KEY \
     --value <secret>
@@ -94,7 +176,7 @@ sandbox sees only a sentinel value."*
   sandbox, because the placeholder is fixed in its environment at creation:
 
   ```bash
-  sbx secret rm --placeholder sbx-cs-xxxxxxxx -f
+  sbx --app-name workshop secret rm --placeholder sbx-cs-xxxxxxxx -f
   ```
 
   The placeholder is substituted in request **headers**, so send it in a header
@@ -109,9 +191,9 @@ A sandbox has its own network, so a server the agent starts isn't reachable from
 your host until you **publish** its port:
 
 ```bash
-sbx ports <sandbox> --publish 3001:3000     # host 3001 -> sandbox 3000
-sbx ports <sandbox>                          # list
-sbx ports <sandbox> --unpublish 3001:3000
+sbx --app-name workshop ports <sandbox> --publish 3001:3000   # host 3001 -> 3000
+sbx --app-name workshop ports <sandbox>                       # list
+sbx --app-name workshop ports <sandbox> --unpublish 3001:3000
 ```
 
 `--publish` creates **two** forwards, `127.0.0.1` and `[::1]`, so bind the service
@@ -143,14 +225,14 @@ published to Docker Hub as `docker.io/sbx/<kit>-kit`.
 
 ```bash
 # consuming a published kit
-sbx kit inspect docker.io/sbx/playwright-kit:latest    # read it before you run it
-sbx run <agent> --kit docker.io/sbx/playwright-kit:latest
-sbx kit add <sandbox> docker.io/sbx/playwright-kit:latest   # onto a live sandbox
+sbx --app-name workshop kit inspect docker.io/sbx/playwright-kit:latest
+sbx --app-name workshop run <agent> --kit docker.io/sbx/playwright-kit:latest
+sbx --app-name workshop kit add <sandbox> docker.io/sbx/playwright-kit:latest
 
 # authoring your own
-sbx kit validate ./my-kit/            # author-time checks (local path or git ref)
-sbx kit pack ./my-kit/ -o kit.zip     # package as a ZIP
-sbx kit push ./my-kit/ <registry>/<name>:<tag>   # publish as an OCI artifact
+sbx --app-name workshop kit validate ./my-kit/         # author-time checks
+sbx --app-name workshop kit pack ./my-kit/ -o kit.zip  # package as a ZIP
+sbx --app-name workshop kit push ./my-kit/ <registry>/<name>:<tag>
 ```
 
 Prefer a digest (`…@sha256:…`) over `:latest` for anything reproducible.
@@ -175,6 +257,9 @@ part; a kit is how you'd package that setup for a team afterward.
   `sbx-cs-…`) the sandbox sees in place of a real credential; the proxy swaps in
   the real value on the way out.
 - **Kit** — a shareable, declarative sandbox configuration (`spec.yaml` + files).
+- **Application name** — the identity `sbx` resolves its socket, state, config,
+  secrets, and cache from. Defaults to `sandboxes`; `--app-name workshop` selects a
+  fully separate instance.
 
 ## Official documentation
 

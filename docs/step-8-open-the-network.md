@@ -6,11 +6,11 @@ This is the key sandbox moment.
 ## The wall you're already looking at
 
 That error state is the network policy at work: Balanced denies unknown domains,
-and TMDB isn't on the list. On your **host**, `sbx policy log` shows the blocked
+and TMDB isn't on the list. On your **host**, `policy log` shows the blocked
 request — the exact host the app tried to reach and was denied:
 
 ```bash
-sbx policy log
+sbx --app-name workshop policy log
 ```
 
 The agent can't reach arbitrary URLs. You decide what's allowed, domain by domain.
@@ -21,26 +21,31 @@ Allow the host the app needs — the movie API. On your **host** (this takes eff
 on the running sandbox, no restart needed):
 
 ```bash
-sbx policy allow network api.themoviedb.org
+sbx --app-name workshop policy allow network api.themoviedb.org
 ```
+
+Note the `--app-name workshop`: you are widening the policy of the **workshop's**
+daemon only. The same command without it would punch this hole in the policy your
+real sandboxes run under — which is the concrete reason
+[Step 1](step-1-install-and-log-in.md) had you isolate in the first place.
 
 Posters come from a separate host, `image.tmdb.org`. Whether *that* one needs
 allowing depends on how the app loads images: if it fetches them server-side
-(inside the sandbox), the host is blocked too, and `sbx policy log` will show it.
+(inside the sandbox), the host is blocked too, and `policy log` will show it.
 Allow it the same way if posters don't appear:
 
 ```bash
-sbx policy allow network image.tmdb.org
+sbx --app-name workshop policy allow network image.tmdb.org
 ```
 
 That's the model: grant access one host at a time, exactly what the app needs —
-`sbx policy log` tells you what's still blocked.
+`policy log` tells you what's still blocked.
 
 Verify and audit:
 
 ```bash
-sbx policy ls    # the domains you've allowed
-sbx policy log   # host, matched rule, reason — your first stop when something is blocked
+sbx --app-name workshop policy ls    # the domains you've allowed
+sbx --app-name workshop policy log   # host, matched rule, reason — your first stop
 ```
 
 ## The reveal
@@ -53,8 +58,9 @@ on your host.
 > **Still a `401` instead of movies?** The app reached TMDB but didn't
 > authenticate. Two causes, in the order worth checking:
 >
-> 1. **Wrong token type.** Run `sbx secret ls` on your host: the masked value should
->    start `eyJ` (the v4 Read Access Token). If it looks like hex digits, that's the
+> 1. **Wrong token type.** Run `sbx --app-name workshop secret ls` on your host: the
+>    masked value should start `eyJ` (the v4 Read Access Token). If it looks like
+>    hex digits, that's the
 >    **v3 API key**, which only works as a `?api_key=` URL parameter — and the proxy
 >    only substitutes in *headers*, so it can never authenticate from inside the
 >    sandbox. Replace it with the v4 token and recreate the sandbox

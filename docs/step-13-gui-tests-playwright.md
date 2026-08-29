@@ -35,7 +35,7 @@ Every kit in `sbx-kits-contrib` is published as an OCI artifact on Docker Hub un
 `docker.io/sbx/<kit>-kit`, so there's nothing to clone. Look at what this one declares:
 
 ```bash
-sbx kit inspect docker.io/sbx/playwright-kit:latest
+sbx --app-name workshop kit inspect docker.io/sbx/playwright-kit:latest
 ```
 
 `inspect` pulls the artifact and prints what the spec declares — install commands,
@@ -46,7 +46,7 @@ The artifacts are signed in CI, so you can also check that this one came from th
 repository it claims to:
 
 ```bash
-sbx kit verify docker.io/sbx/playwright-kit:latest \
+sbx --app-name workshop kit verify docker.io/sbx/playwright-kit:latest \
   --certificate-identity "https://github.com/docker/sbx-kits-contrib/.github/workflows/publish-artifact.yml@refs/heads/main" \
   --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
 ```
@@ -58,8 +58,9 @@ sbx kit verify docker.io/sbx/playwright-kit:latest \
 > **Other ways to name the same kit.** `--kit` and `sbx kit add` also accept a git URL
 > (`git+https://github.com/docker/sbx-kits-contrib.git#dir=playwright`, with an optional
 > `&ref=` to pin a tag or SHA), a local directory, or a `.zip`. Reach for the local
-> directory when you're *editing* a kit — that's also where `sbx kit validate ./playwright`
-> comes in, the author-time schema check. It takes a local path or a git URL, not an OCI
+> directory when you're *editing* a kit — that's also where
+> `sbx --app-name workshop kit validate ./playwright` comes in, the author-time schema
+> check. It takes a local path or a git URL, not an OCI
 > reference: a published artifact was already validated in CI.
 
 ---
@@ -69,7 +70,7 @@ sbx kit verify docker.io/sbx/playwright-kit:latest \
 Add the Playwright kit to the existing sandbox — sandbox name first, then the kit:
 
 ```bash
-sbx kit add now-showing docker.io/sbx/playwright-kit:latest
+sbx --app-name workshop kit add now-showing docker.io/sbx/playwright-kit:latest
 ```
 
 > **If you point at a local directory instead, no trailing slash.** Shell tab-completion
@@ -103,7 +104,7 @@ hosts) is applied automatically — no extra `sbx policy allow` commands needed.
 Re-attach the agent to pick up the new environment:
 
 ```bash
-sbx run --name now-showing
+sbx --app-name workshop run --name now-showing
 ```
 
 Verify Playwright is available by asking the agent:
@@ -127,7 +128,7 @@ Start the dev server on port 3000.
 Re-publish the port on the host if needed:
 
 ```bash
-sbx ports now-showing --publish 3001:3000
+sbx --app-name workshop ports now-showing --publish 3001:3000
 ```
 
 ---
@@ -152,12 +153,12 @@ Playwright changes the first case. Its Chromium runs **inside** the sandbox, so 
 `<img>` requests become sandbox egress. Allow the poster host on your **host**:
 
 ```bash
-sbx policy allow network image.tmdb.org
+sbx --app-name workshop policy allow network image.tmdb.org
 ```
 
 Skip it and the app still looks like it works — cards, titles, years, and rating badges
 all render — but every poster is an empty box showing its `alt` text, and
-`sbx policy log` shows the denials piling up against `image.tmdb.org`. That's the point
+`policy log` shows the denials piling up against `image.tmdb.org`. That's the point
 worth taking away: *where* a request originates decides whether the policy governs it,
 and moving the browser inside the sandbox moves the boundary.
 

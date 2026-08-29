@@ -19,7 +19,7 @@ by contrast, you can change on a live sandbox — that's Step 8.)
 On your **host**:
 
 ```bash
-sbx secret set-custom \
+sbx --app-name workshop secret set-custom \
   --host api.themoviedb.org \
   --env TMDB_API_KEY \
   --value <your-tmdb-v4-read-access-token>
@@ -32,8 +32,12 @@ What this declares:
 - **No scope flag needed** — custom secrets are global by default, so this one is
   injected into the sandbox you create next. (`--sandbox <name>` narrows a secret
   to one sandbox if you ever want that.)
+- **`--app-name workshop`** — "global" here means global to the isolated `workshop`
+  app from [Step 1](step-1-install-and-log-in.md), not to your machine. Your real
+  sbx installation never sees this token, and won't list it under `sbx secret ls`.
 
-Check it landed with `sbx secret ls`. The `SECRET` column shows the value masked —
+Check it landed with `sbx --app-name workshop secret ls`. The `SECRET` column shows
+the value masked —
 worth a glance, because **which** TMDB token you pasted matters (see below).
 
 ## How it works inside the sandbox
@@ -57,15 +61,15 @@ one-line fix.
 > string and can *only* be passed as a `?api_key=` URL parameter, which the proxy
 > never rewrites. Paste the v3 key here and TMDB will answer `401` with
 > `"Invalid API key"` no matter how the app is wired, and no amount of switching to a
-> Bearer header will save it. `sbx secret ls` is the quick check: the masked value
-> should start `eyJ`, not hex digits.
+> Bearer header will save it. `sbx --app-name workshop secret ls` is the quick check:
+> the masked value should start `eyJ`, not hex digits.
 
 ## Checkpoint
 
 List your secrets on the host:
 
 ```bash
-sbx secret ls
+sbx --app-name workshop secret ls
 ```
 
 You should see the custom secret you just created — env var `TMDB_API_KEY`,
@@ -76,15 +80,18 @@ registered and ready to be injected when you create the sandbox next.
 > placeholder and set it again:
 >
 > ```bash
-> sbx secret rm --placeholder sbx-cs-xxxxxxxx -f
-> sbx secret set-custom --host api.themoviedb.org --env TMDB_API_KEY --value <new-token>
+> sbx --app-name workshop secret rm --placeholder sbx-cs-xxxxxxxx -f
+> sbx --app-name workshop secret set-custom \
+>   --host api.themoviedb.org --env TMDB_API_KEY --value <new-token>
 > ```
 >
 > One catch, and it follows from the timing rule above: a **running** sandbox keeps the
 > placeholder it was given at creation. A new secret gets a *new* placeholder, which the
 > running sandbox knows nothing about — so the app keeps sending the old one and gets
-> `401`. After changing a secret, recreate the sandbox (`sbx rm now-showing`, then
-> `sbx create` again from Step 3). Your workspace is on the host, so the app survives.
+> `401`. After changing a secret, recreate the sandbox
+> (`sbx --app-name workshop rm now-showing`, then the `sbx --app-name workshop create`
+> from Step 3 — the flag on both, or you'd recreate it on the wrong daemon, where this
+> secret doesn't exist). Your workspace is on the host, so the app survives.
 
 ---
 

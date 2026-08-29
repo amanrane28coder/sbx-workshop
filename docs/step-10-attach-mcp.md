@@ -16,12 +16,12 @@ sandbox. You'll then use it to enrich the app with Wikipedia summaries for each 
 MCP servers registered with `sbx mcp` run **on the host**, not inside the sandbox. You
 can see this for yourself once you've loaded one: the `mcp/fetch` image shows up in
 `docker images` on your **host**, and is nowhere to be found in the sandbox's own
-daemon (`sbx exec now-showing docker images`).
+daemon (`sbx --app-name workshop exec now-showing docker images`).
 
 There are two hops, and only one of them is yours to govern:
 
 1. **agent → gateway**, inside the sandbox. This *is* subject to the policy, and it's
-   allowed for you — `sbx policy log` lists `mcp-gateway.docker.internal` as a
+   allowed for you — `policy log` lists `mcp-gateway.docker.internal` as a
    `<daemon-managed alias>`.
 2. **gateway → the internet**, from your host. This is ordinary host traffic; the
    sandbox's network policy has no say in it.
@@ -38,10 +38,14 @@ Two consequences:
 ## 10.1 Check the `sbx mcp` commands
 
 ```bash
-sbx mcp --help
+sbx --app-name workshop mcp --help
 ```
 
 You should see subcommands: `add`, `auth`, `inspect`, `load`, `ls`, `rm`.
+
+> **MCP registrations are app-scoped too.** `fetch-tool` is registered against the
+> `workshop` daemon, so a plain `sbx mcp ls` — no flag, your live daemon — won't
+> list it. That is the isolation working, not a failed registration.
 
 > **This step needs Docker running on your host.** Everything up to now has gone
 > through `sbx`'s own runtime, so Docker Desktop being closed wouldn't have stopped
@@ -57,7 +61,8 @@ Register `mcp/fetch` as a local stdio server. It runs as a Docker container on t
 host, started by `sbx` when an agent attaches:
 
 ```bash
-sbx mcp add fetch-tool --command docker --args "run,-i,--rm,mcp/fetch"
+sbx --app-name workshop mcp add fetch-tool \
+  --command docker --args "run,-i,--rm,mcp/fetch"
 ```
 
 Breaking that down:
@@ -70,7 +75,7 @@ Breaking that down:
 Inspect it to confirm the registration:
 
 ```bash
-sbx mcp inspect fetch-tool
+sbx --app-name workshop mcp inspect fetch-tool
 ```
 
 This prints the registration — name, type, the resolved command — but **not** the list
@@ -80,7 +85,7 @@ see the `fetch` tool itself once it's loaded into the sandbox and the agent uses
 List all registered servers:
 
 ```bash
-sbx mcp ls
+sbx --app-name workshop mcp ls
 ```
 
 `fetch-tool` should appear in the output.
@@ -94,7 +99,7 @@ sbx mcp ls
 Attach to the running sandbox:
 
 ```bash
-sbx run --name now-showing
+sbx --app-name workshop run --name now-showing
 ```
 
 Ask the agent to fetch a Wikipedia URL directly:
@@ -108,7 +113,7 @@ The proxy blocks it — wikipedia.org is not on the sandbox's allow list. The ag
 reports a 403 or connection failure. Confirm in the policy log on the host:
 
 ```bash
-sbx policy log
+sbx --app-name workshop policy log
 ```
 
 You'll see a blocked entry for `en.wikipedia.org`. That's the baseline.
@@ -118,7 +123,7 @@ You'll see a blocked entry for `en.wikipedia.org`. That's the baseline.
 From a second host terminal (leave the agent running in the first):
 
 ```bash
-sbx mcp load fetch-tool --sandbox now-showing
+sbx --app-name workshop mcp load fetch-tool --sandbox now-showing
 ```
 
 This attaches the fetch MCP server to the running sandbox's MCP gateway. The agent
@@ -139,7 +144,7 @@ tool — my own direct fetch returned 403"*: agents typically try a direct HTTP 
 first and fall back to the MCP tool once it's refused.
 
 ```bash
-sbx policy log
+sbx --app-name workshop policy log
 ```
 
 Because of that first attempt, you'll likely see the `en.wikipedia.org` blocked count
@@ -182,14 +187,14 @@ policy, exactly like TMDB in [Step 8](step-8-open-the-network.md). It will be bl
 Check the policy log after loading the page:
 
 ```bash
-sbx policy log
+sbx --app-name workshop policy log
 ```
 
 If you see `en.wikipedia.org` blocked, allow it (posters also come from
 `image.tmdb.org`, which you allowed in Step 8):
 
 ```bash
-sbx policy allow network en.wikipedia.org
+sbx --app-name workshop policy allow network en.wikipedia.org
 ```
 
 The tooltips populate on the next refresh. This is the distinction worth keeping: a
@@ -200,8 +205,9 @@ tool the **agent** invokes through MCP runs host-side and bypasses the policy; t
 
 ## Checkpoint
 
-- [ ] `sbx mcp ls` shows `fetch-tool`.
-- [ ] `sbx mcp inspect fetch-tool` shows the registration (name, type, command).
+- [ ] `sbx --app-name workshop mcp ls` shows `fetch-tool`.
+- [ ] `sbx --app-name workshop mcp inspect fetch-tool` shows the registration (name,
+      type, command).
 - [ ] Direct Wikipedia fetch from inside the sandbox returns a 403 (blocked by policy).
 - [ ] After `sbx mcp load`, the agent retrieves Wikipedia content via the MCP tool, and
       says so when asked which tool it used.

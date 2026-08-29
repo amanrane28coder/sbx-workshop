@@ -50,9 +50,11 @@ reload — the star stays filled. Then go and look at the data yourself, rather 
 taking the agent's word for it. On your **host**:
 
 ```bash
-sbx exec now-showing docker ps                                    # the Redis container
-sbx exec now-showing docker exec <redis-container> redis-cli KEYS '*'
-sbx exec now-showing docker exec <redis-container> redis-cli TYPE <the-key>
+sbx --app-name workshop exec now-showing docker ps      # the Redis container
+sbx --app-name workshop exec now-showing \
+  docker exec <redis-container> redis-cli KEYS '*'
+sbx --app-name workshop exec now-showing \
+  docker exec <redis-container> redis-cli TYPE <the-key>
 ```
 
 Nothing in the prompt dictated a data structure, so read the `TYPE` first and use the

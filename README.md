@@ -48,6 +48,9 @@ workflow:
 - How a Docker Sandbox isolates a coding agent (a microVM with its own daemon,
   filesystem, and network) so it can run autonomously without touching your host —
   and how to **prove** that isolation is structural, not trust-based.
+- How to run the whole workshop on an **isolated `sbx` daemon** with `--app-name`, so
+  its policies, secrets, and sandboxes never mix with the ones you work in — and how
+  to throw the lot away in one command when you're done.
 - How to govern the agent's network access **domain by domain** with `sbx policy`.
 - How to hand the agent a **secret** that stays on your host and never enters the
   VM, with `sbx secret set-custom`.
@@ -93,7 +96,7 @@ ends at a state you can verify. The prompts you give the agent are in each step.
 | # | Step | What you'll do |
 |---|------|----------------|
 | 0 | [The Big Picture](docs/step-0-concepts.md) | The microVM mental model and a one-screen map of the pillars |
-| 1 | [Install and Log In](docs/step-1-install-and-log-in.md) | Install `sbx`, log in, pick Balanced, get a TMDB token |
+| 1 | [Install and Log In](docs/step-1-install-and-log-in.md) | Install `sbx`, isolate the workshop's daemon with `--app-name`, log in, pick Balanced, get a TMDB token |
 | 2 | [Set the API Token as a Secret](docs/step-2-set-the-api-token-secret.md) | `sbx secret set-custom` — the token never enters the VM |
 | 3 | [Create the Sandbox](docs/step-3-create-the-sandbox.md) | `sbx create` a microVM with the agent attached |
 | 4 | [Prove Isolation](docs/step-4-prove-isolation.md) | Verify the isolation is structural — workspace sync, unreachable host files, non-exfiltrable secrets |
@@ -107,11 +110,12 @@ ends at a state you can verify. The prompts you give the agent are in each step.
 | 12 | [Integration Tests with Testcontainers](docs/step-12-integration-tests-testcontainers.md) | Test against real, ephemeral Redis — reliable, isolated |
 | 13 | [GUI Tests via Playwright Kit](docs/step-13-gui-tests-playwright.md) | Headless browser tests using a kit — no display server needed |
 | 14 | [Drive it from Claude Desktop](docs/step-14-claude-desktop.md) | *Optional* — open the same workspace in the Claude Desktop app over SSH, and weigh what it costs |
-| 15 | [Ship & Wrap-Up](docs/step-15-ship.md) | Commit from your host; pause and resume; what made it work |
+| 15 | [Ship & Wrap-Up](docs/step-15-ship.md) | Commit from your host; pause and resume; tear the workshop daemon down; what made it work |
 
 **Reference:** [Appendix — Concepts & Reference](docs/appendix-concepts.md) —
-workspace clone mode, kits, network presets, secrets, and links to the official
-docs. Read it on demand; you don't need it to start.
+isolated daemon instances (`--app-name`), workspace clone mode, kits, network
+presets, secrets, and links to the official docs. Read it on demand; you don't need
+it to start.
 
 ## How this repo is organized
 
