@@ -72,7 +72,7 @@ workshop's state just sits there, inert, costing you a stopped daemon.
 If you'd rather keep the environment around to come back to, stop the sandbox
 instead — `sbx --app-name workshop stop now-showing` — and reset later.
 
-If you did the optional [Step 14](step-14-claude-desktop.md), `reset` also drops the
+If you did the optional [Step 14](step-14-choose-your-harness.md), `reset` also drops the
 managed block it added to `~/.ssh/config`. Worth a glance afterwards: that file is
 yours, shared by every `sbx` instance, and a leftover stanza would point its
 `ProxyCommand` at a socket that no longer exists.
@@ -140,5 +140,5 @@ It's a natural next experiment — and a good first excuse to write your own
 
 ---
 
-Prev ← [Step 14 — Drive the Sandbox from Claude Desktop](step-14-claude-desktop.md) ·
+Prev ← [Step 14 — Choose Your Harness](step-14-choose-your-harness.md) ·
 [Back to the README](../README.md)

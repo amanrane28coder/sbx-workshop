@@ -65,6 +65,10 @@ workflow:
   own Docker daemon — no host setup.
 - How to use a **kit** to bootstrap a sandbox with packages and network rules in
   one line.
+- How to **swap the harness** — the sandbox is a machine with an SSH door, not an
+  appliance welded to one agent UI. You'll drive it from
+  [T3 Code](https://github.com/pingdotgg/t3code) as well as the terminal, and learn what
+  each harness puts *inside* the VM.
 - The **feedback loop** that makes agent-assisted development precise: prompt →
   watch → check → steer → ship.
 
@@ -109,7 +113,7 @@ ends at a state you can verify. The prompts you give the agent are in each step.
 | 11 | [Add Favorites with Redis](docs/step-11-add-favorites-redis.md) | Run Redis via the sandbox's own Docker daemon; persist state |
 | 12 | [Integration Tests with Testcontainers](docs/step-12-integration-tests-testcontainers.md) | Test against real, ephemeral Redis — reliable, isolated |
 | 13 | [GUI Tests via Playwright Kit](docs/step-13-gui-tests-playwright.md) | Headless browser tests using a kit — no display server needed |
-| 14 | [Drive it from Claude Desktop](docs/step-14-claude-desktop.md) | *Optional* — open the same workspace in the Claude Desktop app over SSH, and weigh what it costs |
+| 14 | [Choose Your Harness](docs/step-14-choose-your-harness.md) | *Optional* — drive the same sandbox from T3 Code over SSH, and weigh what each harness puts inside the VM |
 | 15 | [Ship & Wrap-Up](docs/step-15-ship.md) | Commit from your host; pause and resume; tear the workshop daemon down; what made it work |
 
 **Reference:** [Appendix — Concepts & Reference](docs/appendix-concepts.md) —

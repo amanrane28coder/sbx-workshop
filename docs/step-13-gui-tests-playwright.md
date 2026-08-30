@@ -218,4 +218,4 @@ and network rules, but the same mechanism handles anything you'd set up by hand.
 ---
 
 Prev ← [Step 12 — Integration Tests with Testcontainers](step-12-integration-tests-testcontainers.md) ·
-Next → [Step 14 — Drive the Sandbox from Claude Desktop](step-14-claude-desktop.md)
+Next → [Step 14 — Choose Your Harness](step-14-choose-your-harness.md)

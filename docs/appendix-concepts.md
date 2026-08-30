@@ -32,7 +32,7 @@ moves with it:
 | Secret store | Built-in and custom secrets alike |
 | Cache | Images and other cached artifacts, re-downloaded on first use |
 | Credential store | Its own keychain entry (`sandboxes-auth-workshop`, vs. `sandboxes-auth`) — so `sbx --app-name workshop login` is a **separate sign-in** |
-| SSH config block | `Host *.sbx-workshop` instead of `Host *.sbx` — the CLI reference: *"named app instances use `ssh <name>.sbx-<app>`"* (see [Step 14](step-14-claude-desktop.md)) |
+| SSH config block | `Host *.sbx-workshop` instead of `Host *.sbx` — the CLI reference: *"named app instances use `ssh <name>.sbx-<app>`"* (see [Step 14](step-14-choose-your-harness.md)) |
 
 Two app names are two independent installations sharing one binary. Nothing is
 shared between them, and each auto-starts its own daemon on first use.
