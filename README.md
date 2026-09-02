@@ -74,10 +74,9 @@ workflow:
 
 ## Prerequisites
 
-- macOS ARM with [Homebrew](https://brew.sh/) and Docker. **Start Docker before you
-  begin** — Step 10 runs an MCP server as a container on your host, and it fails with
-  an unhelpful error if Docker isn't running. (Steps 0–9 don't need it, so it's easy to
-  get a long way in before noticing.)
+- macOS ARM with [Homebrew](https://brew.sh/), or Windows 11 (Intel or AMD processor)
+  with [WinGet](https://learn.microsoft.com/en-us/windows/package-manager/winget/), or Linux Ubuntu
+  with KVM hardware virtualizarion supported and turned on.
 - A **Claude account** to log the agent in. A fresh sandbox has no credentials: the
   first time you attach you'll get an empty Claude prompt with a not-logged-in message,
   and you type `/login` there (Step 3). An `ANTHROPIC_API_KEY` works too, if you'd
@@ -91,6 +90,10 @@ workflow:
 - A GitHub account, for the ship step.
 - Comfort with the terminal. You do **not** need to be a Next.js expert — the
   agent writes the code; you drive.
+- Docker. **You do not need to start
+  Docker now** — Step 10 runs an MCP server as a container on your host, and it fails with
+  an unhelpful error if Docker isn't running. (Steps 0–9 don't need it, so it's easy to
+  get a long way in before noticing.)
 
 ## The workshop
 
