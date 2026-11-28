@@ -76,7 +76,7 @@ workflow:
 
 - macOS ARM with [Homebrew](https://brew.sh/), or Windows 11 (Intel or AMD processor)
   with [WinGet](https://learn.microsoft.com/en-us/windows/package-manager/winget/), or Linux Ubuntu
-  with KVM hardware virtualizarion supported and turned on.
+  with KVM hardware virtualization supported and turned on.
 - A **Claude account** to log the agent in. A fresh sandbox has no credentials: the
   first time you attach you'll get an empty Claude prompt with a not-logged-in message,
   and you type `/login` there (Step 3). An `ANTHROPIC_API_KEY` works too, if you'd
