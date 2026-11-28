@@ -19,7 +19,7 @@ export async function getTrendingMovies(): Promise<Movie[]> {
     );
   }
 
-  if (token.startsWith("dummy-") || token.startsWith("sbx-cs-")) {
+  if (token.startsWith("dummy-")) {
     return [
       {
         id: 101,
